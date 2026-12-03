@@ -398,32 +398,94 @@
       document.getElementById('copy-prompt-btn').innerHTML = `<i class="fa-solid fa-paper-plane"></i> 複製【${gameData.selectedAction}】給 Gemini`;
     }
 
-    function copyGeminiPrompt() {
-      const promptText = `【玩家目前選擇】：${gameData.selectedAction}
-【當前好感度】：${gameData.affection}/100
-【當前關係】：${gameData.relationship}
+    // Defensive JSON Parser
+function applyGeminiJson() {
+  const rawText = document.getElementById('json-input').value.trim();
+  if (!rawText) return alert('請先貼入 Gemini 對話內容！');
 
-請根據我的選擇推進下一輪 BL 韓語學習劇情，並附帶包含 5 句對話 (dialogues) 的格式化 JSON 區塊。`;
+  try {
+    let jsonString = rawText;
+    const jsonMatch = rawText.match(/```json\s*([\s\S]*?)\s*```/) || rawText.match(/\{[\s\S]*\}/);
+    if (jsonMatch) jsonString = jsonMatch[1] || jsonMatch[0];
 
-      navigator.clipboard.writeText(promptText).then(() => {
-        alert('已成功複製行動指令！請貼回 Gemini 對話框發送。');
-      }).catch(() => {
-        prompt('複製失敗，請手動複製以下指令：', promptText);
+    const data = JSON.parse(jsonString);
+
+    // Normalize dialogues array to prevent undefined errors
+    if (Array.isArray(data.dialogues)) {
+      data.dialogues = data.dialogues.map(d => {
+        if (typeof d === 'string') {
+          return { speaker: gameData.maleLead || "男主角", text: d, roman: "", trans: "" };
+        }
+        return {
+          speaker: d.speaker || gameData.maleLead || "男主角",
+          text: d.text || d.korean || d.sentence || "",
+          roman: d.roman || d.romanization || "",
+          trans: d.trans || d.translation || d.chinese || ""
+        };
       });
     }
 
-    function renderUI() {
-      document.getElementById('lead-name').innerText = gameData.maleLead;
-      document.getElementById('lead-relation').innerText = '💕 關係：' + gameData.relationship;
-      document.getElementById('lead-location').innerText = '📍 ' + gameData.location;
+    gameData = { ...gameData, ...data };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(gameData));
+    renderUI();
+    toggleJsonModal();
+    document.getElementById('json-input').value = '';
+  } catch (err) {
+    alert('JSON 解析失敗: ' + err.message);
+  }
+}
 
-      document.getElementById('affection-text').innerText = `${gameData.affection} / ${gameData.maxAffection}`;
-      const percent = Math.max(0, Math.min(100, (gameData.affection / gameData.maxAffection) * 100));
-      document.getElementById('affection-bar').style.width = percent + '%';
+// Robust Render Engine
+function renderUI() {
+  document.getElementById('lead-name').innerText = gameData.maleLead || '男主角';
+  document.getElementById('lead-relation').innerText = '💕 關係：' + (gameData.relationship || '曖昧中');
+  document.getElementById('lead-location').innerText = '📍 ' + (gameData.location || '當前地點');
 
-      document.getElementById('toggle-roman').checked = gameData.showRomanization;
-      document.getElementById('grammar-note').innerText = gameData.grammarNote;
-      document.getElementById('story-summary').innerText = gameData.story;
+  const affectionVal = gameData.affection ?? 0;
+  const maxAffectionVal = gameData.maxAffection ?? 100;
+  document.getElementById('affection-text').innerText = `${affectionVal} / ${maxAffectionVal}`;
+  const percent = Math.max(0, Math.min(100, (affectionVal / maxAffectionVal) * 100));
+  document.getElementById('affection-bar').style.width = percent + '%';
+
+  document.getElementById('toggle-roman').checked = !!gameData.showRomanization;
+  document.getElementById('grammar-note').innerText = gameData.grammarNote || '無文法筆記';
+  document.getElementById('story-summary').innerText = gameData.story || '當前劇情描寫...';
+
+  // Render 5-line Dialogues safely
+  const dList = document.getElementById('dialogue-list');
+  dList.innerHTML = '';
+  
+  const dialoguesList = Array.isArray(gameData.dialogues) ? gameData.dialogues : [];
+
+  dialoguesList.forEach((d) => {
+    const textContent = typeof d === 'string' ? d : (d.text || '');
+    if (!textContent) return; // Skip empty lines
+
+    const speakerName = (d.speaker || gameData.maleLead || "男主角").toString();
+    const romanText = d.roman || '';
+    const transText = d.trans || '';
+
+    const isMaleLead = speakerName.includes((gameData.maleLead || '').split(' ')[0]);
+    const card = document.createElement('div');
+    card.className = `kpop-card p-3 rounded-2xl border ${isMaleLead ? 'border-pink-500/30 bg-purple-950/40' : 'border-purple-800/30 bg-slate-900/40'} flex flex-col gap-1`;
+
+    // Safe String Escaping for Inline Audio Click Handler
+    const safeText = textContent.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+    card.innerHTML = `
+      <div class="flex justify-between items-center text-[11px] font-bold ${isMaleLead ? 'text-pink-300' : 'text-indigo-300'}">
+        <span>${speakerName}</span>
+        ${isMaleLead ? `<button onclick="playSingleVoice('${safeText}')" class="text-pink-400 hover:text-pink-200 text-xs flex items-center gap-1"><i class="fa-solid fa-volume-high"></i> 播放</button>` : ''}
+      </div>
+      <div class="text-sm font-bold text-slate-100">${textContent}</div>
+      ${gameData.showRomanization && romanText ? `<div class="text-[11px] font-mono text-purple-300/70 italic">${romanText}</div>` : ''}
+      ${transText ? `<div class="text-xs text-slate-300 mt-0.5">${transText}</div>` : ''}
+    `;
+    dList.appendChild(card);
+  });
+
+  renderActionBtnText();
+}
 
       // Render 5-line Dialogues
       const dList = document.getElementById('dialogue-list');
@@ -446,29 +508,6 @@
       });
 
       renderActionBtnText();
-    }
-
-    function toggleJsonModal() { document.getElementById('json-modal').classList.toggle('hidden'); }
-    function toggleSettingsModal() { document.getElementById('settings-modal').classList.toggle('hidden'); }
-
-    function applyGeminiJson() {
-      const rawText = document.getElementById('json-input').value.trim();
-      if (!rawText) return alert('請先貼入 Gemini 對話內容！');
-
-      try {
-        let jsonString = rawText;
-        const jsonMatch = rawText.match(/```json\s*([\s\S]*?)\s*```/) || rawText.match(/\{[\s\S]*\}/);
-        if (jsonMatch) jsonString = jsonMatch[1] || jsonMatch[0];
-
-        const data = JSON.parse(jsonString);
-        gameData = { ...gameData, ...data };
-        localStorage.setItem(SAVE_KEY, JSON.stringify(gameData));
-        renderUI();
-        toggleJsonModal();
-        document.getElementById('json-input').value = '';
-      } catch (err) {
-        alert('JSON 解析失敗: ' + err.message);
-      }
     }
 
     function saveSettings() {
