@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniMax H3 · ComfyUI Cutscene Consolidation Studio</title>
+  <style>
+    :root {
+      --bg: #0f141d;
+      --panel: #161d29;
+      --panel-2: #1c2535;
+      --border: #2a3548;
+      --text: #edf2f7;
+      --muted: #94a3b8;
+      --accent: #eab308;
+      --accent-fg: #0f172a;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .between { justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    h1 { font-size: 17px; margin: 0; }
+    h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 9px 11px; font-size: 13px; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    .fields-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fields-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .fields-2, .fields-3 { grid-template-columns: 1fr; } }
+    .btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 8px 13px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--err); }
+    .dot.warn { background: var(--warn); }
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text); cursor: pointer;
+    }
+    .chip.active { border-color: var(--accent); color: var(--accent); }
+    .stage {
+      background: #080b10; border: 1px solid var(--border); border-radius: 12px;
+      aspect-ratio: 16 / 9; width: 100%; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stage video { width: 100%; height: 100%; object-fit: contain; display: none; }
+    .sub-overlay {
+      position: absolute; left: 16px; right: 16px; bottom: 14px;
+      background: rgba(10, 14, 22, 0.82); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
+      padding: 10px 14px; text-align: center; pointer-events: none;
+    }
+    .sub-kr { font-size: 16px; font-weight: 700; color: #fff; }
+    .sub-char.lit { color: #fde047; }
+    .log-box {
+      background: #0b0f17; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: #cbd5e1; max-height: 170px; overflow-y: auto; white-space: pre-wrap;
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    details { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    summary { cursor: pointer; font-weight: 600; font-size: 12px; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header & Connection Status -->
+    <header class="card row between">
+      <div class="row">
+        <div style="width:36px;height:36px;border-radius:9px;background:var(--accent);color:var(--accent-fg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;">H3</div>
+        <div>
+          <h1>MiniMax H3 · ComfyUI Cutscene Consolidation Studio</h1>
+          <div style="font-size:12px;color:var(--muted);">Plug into your existing local ComfyUI workflow + ElevenLabs character-level timestamps</div>
+        </div>
+      </div>
+      <div class="row">
+        <span class="pill"><span id="dot-comfy" class="dot"></span><span id="lbl-comfy">ComfyUI: checking...</span></span>
+        <span class="pill"><span id="dot-el" class="dot"></span><span id="lbl-el">ElevenLabs: checking...</span></span>
+        <button id="btn-ping" class="btn">Refresh Status</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT COLUMN: Shot Builder + ElevenLabs + MiniMax H3 Queue -->
+      <div class="stack">
+        <!-- 1. Character & Cutscene Line -->
+        <section class="card stack">
+          <h2>1. Character Preset & Korean Dialogue (ElevenLabs)</h2>
+          <div class="preset-bar" id="char-presets">
+            <button class="chip active" data-char="minjun">하민준 · Casual (반말)</button>
+            <button class="chip" data-char="doyun">서도윤 · Polite (해요체)</button>
+            <button class="chip" data-char="taehyun">강태현 · Formal (하십시오체)</button>
+            <button class="chip" data-char="yeonwoo">백연우 · Literary (문어체)</button>
+          </div>
+
+          <div class="fields-2">
+            <div>
+              <label for="line-id">Cutscene Line ID</label>
+              <input id="line-id" type="text" value="ep1_minjun_01" />
+            </div>
+            <div>
+              <label for="el-voice">ElevenLabs Voice ID</label>
+              <input id="el-voice" type="text" placeholder="Paste your ElevenLabs Korean Voice ID" />
+            </div>
+          </div>
+
+          <div>
+            <label for="kr-text">Korean Dialogue Line (Hangul)</label>
+            <textarea id="kr-text">어, 일어났어? 야, 괜찮아? 여기 우리 옥탑방이야!</textarea>
+          </div>
+
+          <div class="fields-3">
+            <div>
+              <label for="el-stability">Stability (0–1)</label>
+              <input id="el-stability" type="number" step="0.05" min="0" max="1" value="0.45" />
+            </div>
+            <div>
+              <label for="el-style">Emotion Style (0–1)</label>
+              <input id="el-style" type="number" step="0.05" min="0" max="1" value="0.40" />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button id="btn-gen-audio" class="btn btn-primary" style="width:100%;">Generate ElevenLabs Audio + Timestamps</button>
+            </div>
+          </div>
+
+          <div class="row between" style="padding-top:4px;">
+            <div style="flex:1;min-width:200px;">
+              <label for="audio-file">Or Upload Existing Local Audio (.mp3 / .wav)</label>
+              <input id="audio-file" type="file" accept="audio/*" style="font-size:12px;color:var(--muted);" />
+            </div>
+            <audio id="audio-preview" controls style="height:34px;max-width:260px;"></audio>
+          </div>
+        </section>
+
+        <!-- 2. MiniMax H3 Visual Direction & Parameters -->
+        <section class="card stack">
+          <h2>2. MiniMax H3 Visual Direction & Reference Frame</h2>
+
+          <div class="preset-bar" id="emotion-presets">
+            <button class="chip active" data-emo="warm">Golden Rooftop Smile</button>
+            <button class="chip" data-emo="blush">Flustered Blush</button>
+            <button class="chip" data-emo="shock">Comedic Formal Shock</button>
+            <button class="chip" data-emo="magic">Act 3 · Frozen Midnight Rain</button>
+            <button class="chip" data-emo="idle">Seamless Idle Loop</button>
+          </div>
+
+          <div>
+            <label for="h3-prompt">MiniMax H3 Motion & Emotion Prompt</label>
+            <textarea id="h3-prompt">Semi-realistic cinematic Seoul rooftop at golden hour, warm breeze moving chestnut hair, expressive warm smile and natural eye contact while speaking Korean, shallow depth of field, gentle slow dolly-in camera</textarea>
+          </div>
+
+          <div class="fields-2">
+            <div>
+              <label for="ref-image">Reference Portrait (Start Frame)</label>
+              <input id="ref-image" type="file" accept="image/*" style="font-size:12px;color:var(--muted);" />
+            </div>
+            <div>
+              <label for="h3-aspect">Aspect Ratio & Local Resolution</label>
+              <select id="h3-aspect">
+                <option value="16:9">16:9 · Cinematic Widescreen (768p)</option>
+                <option value="9:16">9:16 · Mobile Vertical (768p)</option>
+                <option value="1:1">1:1 · Square Portrait (768p)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fields-3">
+            <div>
+              <label for="h3-dur">Clip Length (sec)</label>
+              <input id="h3-dur" type="number" min="2" max="15" value="6" />
+            </div>
+            <div>
+              <label for="h3-steps">Sampling Steps</label>
+              <input id="h3-steps" type="number" min="8" max="60" value="28" />
+            </div>
+            <div>
+              <label for="h3-seed">Seed (-1 random)</label>
+              <input id="h3-seed" type="number" value="42" />
+            </div>
+          </div>
+
+          <!-- Existing ComfyUI Workflow Mapper -->
+          <details>
+            <summary>Consolidate With Your Existing ComfyUI Workflow JSON (Node ID Mapping)</summary>
+            <div class="stack" style="margin-top:10px;">
+              <div>
+                <label for="workflow-file">Load Your ComfyUI 'Save (API Format)' JSON (defaults to built-in MiniMax H3 template)</label>
+                <input id="workflow-file" type="file" accept=".json" style="font-size:12px;color:var(--muted);" />
+              </div>
+              <div class="fields-3">
+                <div><label>Prompt Node ID</label><input id="map-prompt-id" type="text" value="2" /></div>
+                <div><label>Image Node ID</label><input id="map-image-id" type="text" value="3" /></div>
+                <div><label>Audio Node ID</label><input id="map-audio-id" type="text" value="4" /></div>
+              </div>
+              <div class="fields-3">
+                <div><label>Sampler Node ID</label><input id="map-sampler-id" type="text" value="5" /></div>
+                <div><label>Prompt Input Field</label><input id="map-prompt-field" type="text" value="text" /></div>
+                <div><label>ComfyUI URL (direct fallback)</label><input id="comfy-direct-url" type="text" value="http://127.0.0.1:8188" /></div>
+              </div>
+            </div>
+          </details>
+
+          <div class="row between" style="padding-top:4px;">
+            <button id="btn-export-wf" class="btn">Download Mapped Workflow JSON</button>
+            <button id="btn-render-h3" class="btn btn-primary">Queue Render on Local ComfyUI (MiniMax H3) →</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Cinema Preview Player + Render Queue + Manifest -->
+      <div class="stack">
+        <section class="card stack">
+          <div class="row between">
+            <h2 style="margin:0;">3. Interactive Cutscene Preview (Karaoke Subtitles)</h2>
+            <div class="row">
+              <button data-rate="0.75" class="btn rate-btn">0.75× Study</button>
+              <button data-rate="1" class="btn btn-primary rate-btn">1.0×</button>
+            </div>
+          </div>
+
+          <div class="stage">
+            <video id="video-player" controls playsinline></video>
+            <div id="stage-empty" style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">
+              Rendered MiniMax H3 cutscene (.mp4 / .webm) will appear here with synced ElevenLabs Hangul subtitles.
+            </div>
+            <div id="sub-overlay" class="sub-overlay" style="display:none;">
+              <div id="sub-kr" class="sub-kr"></div>
+            </div>
+          </div>
+
+          <div class="row between">
+            <button id="btn-save-manifest" class="btn" disabled>Save to cutscene_manifest.json</button>
+            <span id="job-status" style="font-size:12px;color:var(--muted);">Idle</span>
+          </div>
+        </section>
+
+        <section class="card stack">
+          <div class="row between">
+            <h2 style="margin:0;">4. Bridge & ComfyUI Activity Log</h2>
+            <button id="btn-clear-log" class="btn">Clear</button>
+          </div>
+          <div id="log-box" class="log-box">Ready. Start local bridge with: python3 server.py</div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAR_PRESETS = {
+      minjun: {
+        lineId: "ep1_minjun_01",
+        kr: "어, 일어났어? 야, 괜찮아? 여기 우리 옥탑방이야!",
+        prompt: "Semi-realistic cinematic Seoul rooftop at golden hour, warm breeze moving chestnut hair, expressive warm smile and natural eye contact while speaking Korean, shallow depth of field, gentle slow dolly-in"
+      },
+      doyun: {
+        lineId: "ep2_doyun_01",
+        kr: "어서 오세요. 아침도 안 드셨을 텐데, 여기서 커피 한 잔 어때요?",
+        prompt: "Semi-realistic cozy Seoul cafe interior with warm tungsten bokeh lights, gentle tender smile, subtle reassuring nod while speaking polite Korean, cinematic 24fps film lighting"
+      },
+      taehyun: {
+        lineId: "ep3_taehyun_01",
+        kr: "거기 서 계십시오. 저는 이 건물 소유주 강태현입니다.",
+        prompt: "Semi-realistic modern Seoul evening architectural skyline behind glass, sharp composed gaze behind thin silver wire glasses, subtle authoritative jaw and eye acting while speaking formal Korean, cool rim lighting"
+      },
+      yeonwoo: {
+        lineId: "ep4_yeonwoo_01",
+        kr: "숨길 시간은 끝났다. 네 말이 곧 언령이 되니까.",
+        prompt: "Semi-realistic moonlit Seoul rooftop attic with glowing lantern light and frozen raindrops suspended mid-air, calm enigmatic silvery-ash hair gently swaying, intense atmospheric fantasy cinema shot"
+      }
+    };
+
+    const EMO_PRESETS = {
+      warm: "Semi-realistic cinematic Seoul rooftop at golden hour, warm breeze through hair, genuine soft smile and warm eye contact while speaking Korean, shallow depth of field, gentle dolly-in",
+      blush: "Semi-realistic close-up portrait, subtle rosy blush rising across cheeks, glances shyly away then locks eyes again, flustered micro-expression while speaking Korean, soft romantic rim light",
+      shock: "Semi-realistic dramatic close-up, eyebrows lift sharply in stunned disbelief, slight double-take head movement, crisp comedic K-drama reaction timing",
+      magic: "Semi-realistic midnight Seoul rooftop urban fantasy scene, glowing golden raindrops frozen mid-air, dramatic blue-gold rim light, serious protective gaze while speaking Korean",
+      idle: "Seamless 5-second breathing and blinking idle loop, exact matching start and end frame, gentle rooftop breeze in hair, calm living gaze with zero speech mouth motion"
+    };
+
+    const state = {
+      useBridge: false,
+      workflow: null,
+      uploadedImageName: null,
+      uploadedAudioName: null,
+      alignment: null,
+      lastVideoUrl: null,
+      lastAudioUrl: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function log(msg) {
+      const box = $("log-box");
+      const ts = new Date().toLocaleTimeString();
+      box.textContent += `\n[${ts}] ${msg}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function comfyBase() {
+      return state.useBridge ? "/api/comfy" : $("comfy-direct-url").value.replace(/\/$/, "");
+    }
+
+    async function loadDefaultWorkflow() {
+      try {
+        const res = await fetch("./workflow_minimax_h3_template.json");
+        if (res.ok) {
+          state.workflow = await res.json();
+          log("Loaded default MiniMax H3 workflow template.");
+        }
+      } catch {
+        log("Opened directly from file:// — load your ComfyUI API JSON manually or run 'python3 server.py'.");
+      }
+    }
+
+    async function checkStatus() {
+      try {
+        const res = await fetch("/api/status");
+        if (!res.ok) throw new Error("No local bridge");
+        const data = await res.json();
+        state.useBridge = true;
+        $("dot-comfy").className = "dot " + (data.comfyuiConnected ? "ok" : "err");
+        $("lbl-comfy").textContent = data.comfyuiConnected ? `ComfyUI: connected (${data.comfyuiUrl})` : `ComfyUI: offline (${data.comfyuiUrl})`;
+        $("dot-el").className = "dot " + (data.elevenlabsConfigured ? "ok" : "warn");
+        $("lbl-el").textContent = data.elevenlabsConfigured ? `ElevenLabs: ready (${data.elevenlabsModel})` : "ElevenLabs: set key in .env";
+        log(`Bridge OK · ComfyUI=${data.comfyuiConnected} · ElevenLabs=${data.elevenlabsConfigured}`);
+      } catch {
+        state.useBridge = false;
+        $("dot-comfy").className = "dot warn";
+        $("lbl-comfy").textContent = "Standalone mode (run server.py for bridge)";
+        $("dot-el").className = "dot warn";
+        $("lbl-el").textContent = "ElevenLabs: requires server.py + .env";
+      }
+    }
+
+    async function uploadToComfy(fileOrBlob, filename, endpoint = "upload/image") {
+      const fd = new FormData();
+      fd.append("image", fileOrBlob, filename);
+      fd.append("overwrite", "true");
+      const res = await fetch(`${comfyBase()}/${endpoint}`, { method: "POST", body: fd });
+      if (!res.ok) throw new Error(`Upload failed (${res.status}): ${await res.text()}`);
+      const json = await res.json();
+      return json.name || filename;
+    }
+
+    function buildMappedWorkflow() {
+      if (!state.workflow) throw new Error("No workflow JSON loaded.");
+      const wf = JSON.parse(JSON.stringify(state.workflow));
+      delete wf._meta;
+
+      const pId = $("map-prompt-id").value.trim();
+      const pField = $("map-prompt-field").value.trim() || "text";
+      const iId = $("map-image-id").value.trim();
+      const aId = $("map-audio-id").value.trim();
+      const sId = $("map-sampler-id").value.trim();
+
+      if (wf[pId]?.inputs) wf[pId].inputs[pField] = $("h3-prompt").value.trim();
+      if (wf[iId]?.inputs && state.uploadedImageName) wf[iId].inputs.image = state.uploadedImageName;
+      if (wf[aId]?.inputs && state.uploadedAudioName) wf[aId].inputs.audio = state.uploadedAudioName;
+      if (wf[sId]?.inputs) {
+        const seedVal = Number($("h3-seed").value);
+        wf[sId].inputs.seed = seedVal < 0 ? Math.floor(Math.random() * 1e9) : seedVal;
+        if ("steps" in wf[sId].inputs) wf[sId].inputs.steps = Number($("h3-steps").value);
+        if ("duration_sec" in wf[sId].inputs) wf[sId].inputs.duration_sec = Number($("h3-dur").value);
+        if ("aspect_ratio" in wf[sId].inputs) wf[sId].inputs.aspect_ratio = $("h3-aspect").value;
+      }
+      return wf;
+    }
+
+    async function generateElevenLabs() {
+      if (!state.useBridge) {
+        log("Start 'python3 server.py' with ELEVENLABS_API_KEY in .env to generate ElevenLabs audio.");
+        return;
+      }
+      const voiceId = $("el-voice").value.trim();
+      const text = $("kr-text").value.trim();
+      if (!voiceId || !text) {
+        log("Please enter both an ElevenLabs Voice ID and Korean text.");
+        return;
+      }
+      $("btn-gen-audio").disabled = true;
+      log(`Requesting ElevenLabs /with-timestamps for ${$("line-id").value}...`);
+      try {
+        const res = await fetch("/api/elevenlabs/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lineId: $("line-id").value.trim(),
+            voiceId,
+            text,
+            stability: Number($("el-stability").value),
+            style: Number($("el-style").value)
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "ElevenLabs failed");
+        state.lastAudioUrl = data.audioUrl;
+        state.alignment = data.alignment;
+        $("audio-preview").src = data.audioUrl;
+        renderSubtitleCharacters(text);
+        log(`Saved ${data.audioUrl} + exact character timestamps (${(data.alignment.characters || []).length} chars).`);
+      } catch (err) {
+        log(`ElevenLabs error: ${err.message}`);
+      } finally {
+        $("btn-gen-audio").disabled = false;
+      }
+    }
+
+    async function queueMiniMaxH3() {
+      $("btn-render-h3").disabled = true;
+      $("job-status").textContent = "Uploading assets...";
+      try {
+        const imgFile = $("ref-image").files[0];
+        if (imgFile) {
+          state.uploadedImageName = await uploadToComfy(imgFile, imgFile.name, "upload/image");
+          log(`Uploaded reference image -> ${state.uploadedImageName}`);
+        }
+        const audFile = $("audio-file").files[0];
+        if (audFile) {
+          state.uploadedAudioName = await uploadToComfy(audFile, audFile.name, "upload/image");
+          log(`Uploaded local audio -> ${state.uploadedAudioName}`);
+        } else if (state.lastAudioUrl) {
+          const blob = await (await fetch(state.lastAudioUrl)).blob();
+          const fname = `${$("line-id").value.trim() || "voice"}.mp3`;
+          state.uploadedAudioName = await uploadToComfy(blob, fname, "upload/image");
+          log(`Uploaded ElevenLabs audio -> ${state.uploadedAudioName}`);
+        }
+
+        const promptGraph = buildMappedWorkflow();
+        $("job-status").textContent = "Queuing on ComfyUI...";
+        const res = await fetch(`${comfyBase()}/prompt`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: promptGraph })
+        });
+        const queued = await res.json();
+        if (!res.ok || !queued.prompt_id) throw new Error(JSON.stringify(queued));
+        log(`Queued ComfyUI job: ${queued.prompt_id}`);
+        $("job-status").textContent = `Rendering (${queued.prompt_id.slice(0, 8)})...`;
+        pollComfyHistory(queued.prompt_id);
+      } catch (err) {
+        log(`ComfyUI queue error: ${err.message}`);
+        $("job-status").textContent = "Error — check log";
+        $("btn-render-h3").disabled = false;
+      }
+    }
+
+    async function pollComfyHistory(promptId) {
+      const started = Date.now();
+      const timer = setInterval(async () => {
+        try {
+          const res = await fetch(`${comfyBase()}/history/${promptId}`);
+          const hist = await res.json();
+          const entry = hist[promptId];
+          if (entry && entry.outputs) {
+            clearInterval(timer);
+            const outputs = Object.values(entry.outputs);
+            let media = null;
+            for (const o of outputs) {
+              if (o.gifs?.length) { media = o.gifs[0]; break; }
+              if (o.videos?.length) { media = o.videos[0]; break; }
+            }
+            if (media) {
+              const q = new URLSearchParams({ filename: media.filename, subfolder: media.subfolder || "", type: media.type || "output" });
+              state.lastVideoUrl = `${comfyBase()}/view?${q.toString()}`;
+              const vid = $("video-player");
+              vid.src = state.lastVideoUrl;
+              vid.style.display = "block";
+              $("stage-empty").style.display = "none";
+              renderSubtitleCharacters($("kr-text").value.trim());
+              $("sub-overlay").style.display = "block";
+              $("btn-save-manifest").disabled = false;
+              $("job-status").textContent = `Done (${((Date.now() - started) / 1000).toFixed(1)}s)`;
+              log(`Render complete: ${media.filename}`);
+            } else {
+              $("job-status").textContent = "Completed (no video output found)";
+              log("Job finished, inspect ComfyUI output node.");
+            }
+            $("btn-render-h3").disabled = false;
+          }
+        } catch (err) {
+          clearInterval(timer);
+          log(`Polling error: ${err.message}`);
+          $("btn-render-h3").disabled = false;
+        }
+      }, 2500);
+    }
+
+    function renderSubtitleCharacters(text) {
+      $("sub-kr").innerHTML = Array.from(text).map((ch, idx) => `<span class="sub-char" data-cidx="${idx}">${ch}</span>`).join("");
+    }
+
+    // Karaoke subtitle sync against ElevenLabs alignment timestamps
+    $("video-player").addEventListener("timeupdate", () => {
+      if (!state.alignment || !state.alignment.character_start_times_seconds) return;
+      const t = $("video-player").currentTime;
+      const starts = state.alignment.character_start_times_seconds;
+      const ends = state.alignment.character_end_times_seconds;
+      document.querySelectorAll(".sub-char").forEach((el) => {
+        const i = Number(el.dataset.cidx);
+        const lit = i < starts.length && t >= starts[i] && t <= (ends[i] + 0.08);
+        el.classList.toggle("lit", lit);
+      });
+    });
+
+    // Event wiring
+    $("char-presets").querySelectorAll(".chip").forEach((btn) => {
+      btn.onclick = () => {
+        $("char-presets").querySelectorAll(".chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = CHAR_PRESETS[btn.dataset.char];
+        $("line-id").value = p.lineId;
+        $("kr-text").value = p.kr;
+        $("h3-prompt").value = p.prompt;
+      };
+    });
+
+    $("emotion-presets").querySelectorAll(".chip").forEach((btn) => {
+      btn.onclick = () => {
+        $("emotion-presets").querySelectorAll(".chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        $("h3-prompt").value = EMO_PRESETS[btn.dataset.emo];
+      };
+    });
+
+    $("workflow-file").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        state.workflow = JSON.parse(await f.text());
+        log(`Loaded custom ComfyUI API workflow: ${f.name} (${Object.keys(state.workflow).length} nodes)`);
+      } catch (err) {
+        log(`Invalid workflow JSON: ${err.message}`);
+      }
+    };
+
+    $("btn-export-wf").onclick = () => {
+      try {
+        const wf = buildMappedWorkflow();
+        const blob = new Blob([JSON.stringify(wf, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${$("line-id").value.trim() || "minimax_h3"}_workflow_api.json`;
+        a.click();
+      } catch (err) {
+        log(err.message);
+      }
+    };
+
+    $("btn-save-manifest").onclick = async () => {
+      if (!state.useBridge) return;
+      const payload = {
+        id: $("line-id").value.trim(),
+        kr: $("kr-text").value.trim(),
+        prompt: $("h3-prompt").value.trim(),
+        videoUrl: state.lastVideoUrl,
+        audioUrl: state.lastAudioUrl,
+        savedAt: new Date().toISOString()
+      };
+      const res = await fetch("/api/manifest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      log(`Saved to output/cutscene_manifest.json (${data.count} total cutscenes).`);
+    };
+
+    document.querySelectorAll(".rate-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const rate = Number(btn.dataset.rate);
+        const vid = $("video-player");
+        vid.playbackRate = rate;
+        vid.preservesPitch = true;
+        document.querySelectorAll(".rate-btn").forEach((b) => b.classList.toggle("btn-primary", Number(b.dataset.rate) === rate));
+      };
+    });
+
+    $("btn-ping").onclick = checkStatus;
+    $("btn-gen-audio").onclick = generateElevenLabs;
+    $("btn-render-h3").onclick = queueMiniMaxH3;
+    $("btn-clear-log").onclick = () => { $("log-box").textContent = "Log cleared."; };
+
+    loadDefaultWorkflow();
+    checkStatus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "_meta": {
+    "description": "Template ComfyUI API workflow for Local MiniMax H3 (H3-Base, 768p) with Reference Image + ElevenLabs Audio input. Export your own ComfyUI workflow via 'Save (API Format)' and load it in the Consolidation UI to map node IDs cleanly.",
+    "node_mapping_defaults": {
+      "promptNodeId": "2",
+      "promptField": "text",
+      "imageNodeId": "3",
+      "imageField": "image",
+      "audioNodeId": "4",
+      "audioField": "audio",
+      "samplerNodeId": "5",
+      "seedField": "seed",
+      "stepsField": "steps",
+      "cfgField": "cfg",
+      "durationField": "duration_sec",
+      "aspectField": "aspect_ratio"
+    }
+  },
+  "1": {
+    "class_type": "MiniMaxH3ModelLoader",
+    "inputs": {
+      "model_name": "MiniMax-H3-Base",
+      "dtype": "bf16",
+      "offload_to_cpu": true
+    }
+  },
+  "2": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "Semi-realistic cinematic Seoul rooftop at golden hour, warm breeze through hair, natural eye contact and gentle smile while speaking Korean, shallow depth of field, subtle dolly-in"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "minjun_base.png"
+    }
+  },
+  "4": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "m1.mp3"
+    }
+  },
+  "5": {
+    "class_type": "MiniMaxH3Sampler",
+    "inputs": {
+      "model": ["1", 0],
+      "positive": ["2", 0],
+      "reference_image": ["3", 0],
+      "audio": ["4", 0],
+      "seed": 42,
+      "steps": 28,
+      "cfg": 5.5,
+      "resolution": "768p",
+      "aspect_ratio": "16:9",
+      "duration_sec": 6,
+      "fps": 24
+    }
+  },
+  "6": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": ["5", 0],
+      "audio": ["4", 0],
+      "frame_rate": 24,
+      "format": "video/h264-mp4",
+      "filename_prefix": "rooftop_cutscene"
+    }
+  }
+}
