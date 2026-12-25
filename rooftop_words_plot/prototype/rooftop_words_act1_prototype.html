@@ -1,0 +1,3880 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>屋塔房的言語｜옥탑방의 말 · Rooftop Words — Act 1 試玩原型</title>
+  <meta name="description" content="BL 現代都市奇幻韓語學習視覺互動遊戲《屋塔房的言語》第一幕 9:16 手機直式互動試玩原型（港台繁中 × British English × 延世韓語 1-1/1-2）。" />
+  <style>
+    :root {
+      --bg-outer: #111318;
+      --bg-stage: #171a21;
+      --surface: rgba(20, 23, 30, 0.86);
+      --surface-solid: #1c202a;
+      --surface-elevated: #242936;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-soft: rgba(255, 255, 255, 0.07);
+      --text-main: #f4f1ea;
+      --text-sub: #c6c1b7;
+      --text-muted: #8e8b84;
+      --accent-warm: #e5933a;
+      --minjun: #d97706;
+      --doyun: #0d9488;
+      --taehyun: #3b82f6;
+      --yeonwoo: #94a3b8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sheet: 0 18px 44px rgba(0, 0, 0, 0.48);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "PingFang HK", "Noto Sans TC", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+      --font-serif: "Noto Serif TC", "Songti TC", "Batang", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #242836 0%, #111318 68%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* 9:16 Mobile-first Cinema Shell */
+    .phone-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 880px;
+      background: var(--bg-stage);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    @media (min-width: 520px) {
+      .phone-shell {
+        border-radius: 28px;
+        height: min(92dvh, 844px);
+        width: min(calc(min(92dvh, 844px) * 9 / 16), 430px);
+      }
+    }
+
+    /* Stage Background Layer */
+    .stage-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      transition: background 0.7s ease, filter 0.6s ease;
+      overflow: hidden;
+    }
+
+    .stage-backdrop.bg-rooftop_morning {
+      background: linear-gradient(180deg, #3c5473 0%, #7d8da3 36%, #e2a472 68%, #2a242b 100%);
+    }
+    .stage-backdrop.bg-rooftop_evening {
+      background: linear-gradient(180deg, #1b243b 0%, #4b384c 42%, #b56547 72%, #181922 100%);
+    }
+    .stage-backdrop.bg-cafe_teum {
+      background: linear-gradient(180deg, #2b211b 0%, #4a3525 45%, #2a1e17 78%, #14100d 100%);
+    }
+    .stage-backdrop.bg-huam_market {
+      background: linear-gradient(180deg, #38516b 0%, #867c72 44%, #c78b52 72%, #241d1a 100%);
+    }
+    .stage-backdrop.bg-monsoon_night {
+      background: linear-gradient(180deg, #121b2b 0%, #1d2c42 48%, #233347 78%, #10141c 100%);
+    }
+    .stage-backdrop.bg-attic_library {
+      background: linear-gradient(180deg, #181a24 0%, #2c2623 48%, #3c2f24 76%, #141214 100%);
+    }
+    .stage-backdrop.mood-flashback {
+      filter: grayscale(0.88) contrast(1.12) brightness(0.76);
+    }
+
+    .stage-video, .stage-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .stage-video.active, .stage-bg-img.active { display: block; }
+
+    /* Subtle atmospheric Seoul skyline / rain overlay */
+    .scenery-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.88;
+    }
+
+    .rain-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      background-image: repeating-linear-gradient(
+        104deg,
+        rgba(200, 224, 255, 0) 0px,
+        rgba(200, 224, 255, 0) 14px,
+        rgba(200, 224, 255, 0.14) 15px,
+        rgba(200, 224, 255, 0) 16px
+      );
+      background-size: 200% 200%;
+      animation: rainfall 0.85s linear infinite;
+    }
+    .rain-overlay.active { opacity: 1; }
+    @keyframes rainfall {
+      from { background-position: 0 0; }
+      to { background-position: -32px 120px; }
+    }
+
+    .flashback-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.78) 100%);
+      transition: opacity 0.45s ease;
+      z-index: 3;
+    }
+    .flashback-vignette.active { opacity: 1; }
+
+    /* Top Chrome Bar */
+    .top-bar {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 12px 12px 8px;
+      background: linear-gradient(180deg, rgba(12, 14, 19, 0.82) 0%, rgba(12, 14, 19, 0) 100%);
+    }
+
+    .chapter-pill {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chapter-kicker {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chapter-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(20, 23, 30, 0.72);
+      backdrop-filter: blur(10px);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s, transform 0.15s, border-color 0.2s;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: rgba(38, 43, 56, 0.9); border-color: rgba(255, 255, 255, 0.22); }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.active {
+      background: rgba(229, 147, 58, 0.22);
+      border-color: rgba(229, 147, 58, 0.65);
+      color: #ffd59e;
+    }
+    .badge-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent-warm);
+      color: #141210;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* Character Portrait Stage */
+    .portrait-stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 16px 6px;
+      min-height: 0;
+    }
+
+    .portrait-frame {
+      position: relative;
+      width: 248px;
+      height: 310px;
+      max-height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    .portrait-frame.anim-enter {
+      animation: portraitFade 0.35s ease;
+    }
+    @keyframes portraitFade {
+      from { opacity: 0.45; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .portrait-frame.preset-shock {
+      animation: shockShake 0.36s ease;
+    }
+    @keyframes shockShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    .portrait-custom-img, .portrait-custom-vid {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 22px 22px 8px 8px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: none;
+    }
+    .portrait-custom-img.active, .portrait-custom-vid.active { display: block; }
+
+    .portrait-placeholder {
+      width: 228px;
+      height: 288px;
+      max-height: 100%;
+      border-radius: 24px 24px 10px 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(17, 20, 28, 0.65) 100%);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 12px 12px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
+      position: relative;
+      overflow: hidden;
+    }
+    .portrait-placeholder.hidden { display: none; }
+
+    .portrait-aura {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      top: 18px;
+      filter: blur(42px);
+      opacity: 0.36;
+      pointer-events: none;
+    }
+
+    .portrait-svg-bust {
+      width: 152px;
+      height: 178px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .portrait-meta {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      width: 100%;
+    }
+    .portrait-ko-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .portrait-role {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+    .portrait-hint-chip {
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.32);
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    /* GM Floating Cue Pill (hidden in Player Mode!) */
+    .gm-cue-banner {
+      display: none;
+      position: relative;
+      z-index: 11;
+      margin: 0 12px 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 11px;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.45;
+    }
+    .gm-cue-banner.visible { display: block; }
+
+    /* Bottom Frosted Dialogue & Choice Panel */
+    .dialogue-sheet {
+      position: relative;
+      z-index: 10;
+      margin: 0 10px 10px;
+      padding: 14px 14px 12px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 54%;
+      overflow-y: auto;
+    }
+
+    .speaker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .speaker-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .speaker-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .register-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-sub);
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ko-line {
+      font-size: 17px;
+      line-height: 1.55;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+      word-break: keep-all;
+    }
+    .ko-line.flashback-whisper {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: #e2e8f0;
+      text-align: center;
+      padding: 8px 4px;
+      font-size: 16px;
+    }
+
+    .gloss-word {
+      border-bottom: 1.5px dotted rgba(229, 147, 58, 0.9);
+      color: #ffe2bd;
+      cursor: pointer;
+      padding: 0 1px;
+      border-radius: 3px;
+      transition: background 0.15s;
+    }
+    .gloss-word:hover, .gloss-word:active {
+      background: rgba(229, 147, 58, 0.24);
+    }
+
+    .sub-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-top: 2px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .sub-zh {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-sub);
+    }
+    .sub-en {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .narration-box {
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: #e8e4dc;
+    }
+
+    /* Choice Buttons */
+    .prompt-hint {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #f3d5a5;
+      background: rgba(229, 147, 58, 0.12);
+      border: 1px solid rgba(229, 147, 58, 0.26);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .choice-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(229, 147, 58, 0.65);
+    }
+    .choice-btn:active { transform: scale(0.985); }
+    .choice-ko { font-size: 14.5px; font-weight: 600; color: #fff; line-height: 1.45; }
+    .choice-hint { font-size: 11.5px; color: var(--text-sub); }
+
+    /* Free-Time 4-LI Picker */
+    .ft-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .ft-card {
+      appearance: none;
+      text-align: left;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--text-main);
+      padding: 10px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: background 0.18s, border-color 0.2s, transform 0.12s;
+    }
+    .ft-card:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+    .ft-card:active { transform: scale(0.975); }
+    .ft-card.glow-warm {
+      border-color: rgba(229, 147, 58, 0.6);
+      background: rgba(229, 147, 58, 0.12);
+    }
+    .ft-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .ft-card-name { font-size: 13px; font-weight: 700; }
+    .ft-card-loc { font-size: 11px; color: var(--text-sub); line-height: 1.38; }
+    .bond-petals {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .petal {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: transparent;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .petal.lit {
+      background: #f5b459;
+      border-color: #f5b459;
+      box-shadow: 0 0 6px rgba(245, 180, 89, 0.75);
+    }
+    .bond-stage-label {
+      font-size: 10px;
+      color: #f3d5a5;
+    }
+
+    /* Footer Action Row */
+    .sheet-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .progress-dots {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .primary-btn {
+      appearance: none;
+      border: none;
+      background: #e5933a;
+      color: #16120c;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: filter 0.18s, transform 0.12s;
+    }
+    .primary-btn:hover { filter: brightness(1.08); }
+    .primary-btn:active { transform: scale(0.96); }
+    .secondary-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .secondary-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* Floating Gloss Tooltip */
+    .gloss-popover {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 24px;
+      z-index: 40;
+      background: #202532;
+      border: 1px solid rgba(229, 147, 58, 0.5);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.68);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gloss-popover.open { display: flex; animation: sheetUp 0.2s ease; }
+
+    /* Modal Sheets (Lesson Recap, Study Notebook, GM Drawer, Asset Slot Loader, Title Screen) */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(8, 10, 14, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      max-height: 84%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      animation: sheetUp 0.22s ease;
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .modal-sub {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .study-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .study-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .study-ko { font-size: 14.5px; font-weight: 700; color: #ffe2bd; }
+    .study-zh { font-size: 12.5px; color: var(--text-main); line-height: 1.45; }
+    .study-en { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+    .study-example {
+      margin-top: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.26);
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .register-table {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .reg-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .reg-tag { font-weight: 700; flex-shrink: 0; font-size: 11px; }
+    .reg-kr { color: #fff; text-align: right; }
+
+    /* Intimacy Milestone Toast */
+    .milestone-banner {
+      background: linear-gradient(135deg, rgba(229, 147, 58, 0.22), rgba(217, 119, 6, 0.08));
+      border: 1px solid rgba(229, 147, 58, 0.52);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .milestone-title { font-size: 12.5px; font-weight: 700; color: #ffd59e; }
+    .milestone-body { font-size: 12px; color: var(--text-main); line-height: 1.5; }
+
+    /* Title Splash Overlay */
+    .title-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: linear-gradient(180deg, rgba(16, 20, 30, 0.45) 0%, rgba(16, 20, 30, 0.88) 58%, #12151c 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 26px 22px 28px;
+      gap: 14px;
+    }
+    .title-screen.hidden { display: none; }
+    .title-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f3c485;
+    }
+    .title-h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 32px;
+      line-height: 1.18;
+      letter-spacing: 0.03em;
+      color: #fff;
+    }
+    .title-sub {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-sub);
+    }
+    .title-meta-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .meta-tag {
+      font-size: 11px;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    /* Asset Upload Row */
+    .upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      font-size: 12px;
+    }
+    .upload-label {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(229, 147, 58, 0.2);
+      border: 1px solid rgba(229, 147, 58, 0.45);
+      color: #ffd59e;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .upload-label input { display: none; }
+
+    /* GM Panel specifics */
+    .gm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .gm-stat {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11.5px;
+    }
+    .gm-jump-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tiny-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tiny-btn:hover { background: rgba(255, 255, 255, 0.14); }
+  </style>
+</head>
+<body>
+  <main class="phone-shell" id="appShell">
+    <!-- 9:16 Stage Background -->
+    <div class="stage-backdrop bg-rooftop_morning" id="stageBackdrop">
+      <img id="stageBgImg" class="stage-bg-img" alt="Scene background" />
+      <video id="stageVideo" class="stage-video" playsinline loop muted></video>
+      <!-- Subtle Seoul Namsan Rooftop Atmospheric SVG -->
+      <svg class="scenery-svg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="sunGlow" cx="72%" cy="28%" r="44%">
+            <stop offset="0%" stop-color="#ffd59a" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#ffd59a" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="360" height="640" fill="url(#sunGlow)" />
+        <!-- Namsan Silhouette & Seoul Tower -->
+        <path d="M0 430 Q90 365 180 390 T360 410 L360 640 L0 640 Z" fill="rgba(18,22,32,0.42)" />
+        <rect x="247" y="294" width="4" height="92" fill="rgba(22,26,38,0.65)" />
+        <rect x="242" y="324" width="14" height="10" rx="2" fill="rgba(22,26,38,0.72)" />
+        <circle cx="249" cy="292" r="2.2" fill="#ffd699" opacity="0.85" />
+        <!-- Rooftop Railing -->
+        <line x1="0" y1="452" x2="360" y2="452" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
+        <path d="M0 455 L360 455 L360 640 L0 640 Z" fill="rgba(14,16,22,0.52)" />
+      </svg>
+      <div class="rain-overlay" id="rainOverlay"></div>
+    </div>
+    <div class="flashback-vignette" id="flashbackVignette"></div>
+
+    <!-- Top Chrome -->
+    <header class="top-bar">
+      <div class="chapter-pill">
+        <span class="chapter-kicker" id="topKicker">ACT 1 · CHAPTER 1</span>
+        <span class="chapter-title" id="topTitle">屋塔房甦醒與敬語修羅場</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnLang" title="切換字幕語言">繁+EN</button>
+        <button class="icon-btn" id="btnSpeed" title="切換語速">1.0x</button>
+        <button class="icon-btn" id="btnNotebook" title="學習紀錄冊（生字／文法）">紀錄 <span class="badge-dot" id="notebookCount">0</span></button>
+        <button class="icon-btn" id="btnAssets" title="套用自製立繪或 9:16 影片">素材</button>
+        <button class="icon-btn" id="btnGM" title="切換 GM 除錯檢視">GM</button>
+      </div>
+    </header>
+
+    <!-- GM Debug Banner (Hidden in Player Mode) -->
+    <div class="gm-cue-banner" id="gmCueBanner"></div>
+
+    <!-- Character Portrait Area -->
+    <section class="portrait-stage" id="portraitStage" aria-label="角色演出舞台">
+      <div class="portrait-frame" id="portraitFrame">
+        <img id="portraitCustomImg" class="portrait-custom-img" alt="Character portrait" />
+        <video id="portraitCustomVid" class="portrait-custom-vid" playsinline loop muted></video>
+        <div class="portrait-placeholder" id="portraitPlaceholder">
+          <div class="portrait-aura" id="portraitAura"></div>
+          <svg class="portrait-svg-bust" id="portraitSvg" viewBox="0 0 160 185" aria-hidden="true"></svg>
+          <div class="portrait-meta">
+            <div class="portrait-ko-name" id="portraitKoName">하민준</div>
+            <div class="portrait-role" id="portraitRole">河敏俊 · 同齡室友</div>
+            <div class="portrait-hint-chip" id="portraitHintChip">點右上「素材」可即時套用 Gemini 立繪 / 9:16 MP4</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Frosted Interactive Dialogue Sheet -->
+    <section class="dialogue-sheet" id="dialogueSheet" aria-live="polite"></section>
+
+    <!-- Floating Gloss Popover -->
+    <div class="gloss-popover" id="glossPopover" role="dialog" aria-label="生字即時註解">
+      <div class="study-item-top">
+        <div>
+          <span class="study-ko" id="glossTerm"></span>
+          <span class="register-chip" id="glossBase" style="margin-left:6px;"></span>
+        </div>
+        <div class="audio-controls">
+          <button class="tiny-btn" id="glossSpeakBtn">🔊 發音</button>
+          <button class="tiny-btn" id="glossCloseBtn">關閉</button>
+        </div>
+      </div>
+      <div class="study-zh" id="glossZh"></div>
+      <div class="study-en" id="glossEn"></div>
+      <div class="study-en" id="glossNote" style="color:#f3d5a5;"></div>
+    </div>
+
+    <!-- Modal: Lesson Recap Card (After every test!) -->
+    <div class="modal-backdrop" id="recapModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title" id="recapTitle">本課學習重點</div>
+            <div class="modal-sub" id="recapSub">已自動收錄至常駐【學習紀錄冊】</div>
+          </div>
+          <button class="tiny-btn" id="btnRecapContinue">繼續劇情 →</button>
+        </div>
+        <div id="recapBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <button class="primary-btn" id="btnRecapConfirm" style="width:100%;">收好重點，繼續下一幕</button>
+      </div>
+    </div>
+
+    <!-- Modal: Permanent Study Notebook (Vocab / Grammar / 4-Register Mirror) -->
+    <div class="modal-backdrop" id="notebookModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">學習紀錄冊｜Study Notebook</div>
+            <div class="modal-sub">生字與文法分頁恆常保存，隨時重溫發音與四語體對照</div>
+          </div>
+          <button class="tiny-btn" id="btnNotebookClose">關閉</button>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="vocab">生字庫 (<span id="tabVocabCount">0</span>)</button>
+          <button class="tab-btn" data-tab="grammar">文法庫 (<span id="tabGrammarCount">0</span>)</button>
+          <button class="tab-btn" data-tab="bonds">羈絆印記</button>
+        </div>
+        <div id="notebookContent" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+
+    <!-- Modal: Local Portrait / 9:16 Video Slot Loader -->
+    <div class="modal-backdrop" id="assetsModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">套用自製素材（立繪 / 9:16 影片）</div>
+            <div class="modal-sub">僅於你瀏覽器本機即時預覽，不上傳伺服器</div>
+          </div>
+          <button class="tiny-btn" id="btnAssetsClose">關閉</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="assetUploadList"></div>
+        <div class="study-en">提示：圖片支援 PNG / JPG / WEBP，影片支援 9:16 MP4 / WEBM。套用後回到舞台即會即時顯示！</div>
+      </div>
+    </div>
+
+    <!-- Modal: GM Debug Drawer -->
+    <div class="modal-backdrop" id="gmModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">GM 除錯與測試面板（Player Mode 隱藏）</div>
+            <div class="modal-sub">檢視真實好感分數、間隔冷卻錯題佇列、快速跳轉章節</div>
+          </div>
+          <button class="tiny-btn" id="btnGmClose">關閉</button>
+        </div>
+        <div id="gmDrawerContent" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+
+    <!-- Title Screen -->
+    <div class="title-screen" id="titleScreen">
+      <div class="title-eyebrow">옥탑방의 말 · ROOFTOP WORDS · ACT 1 PROTOTYPE</div>
+      <h1 class="title-h1">屋塔房的言語</h1>
+      <div class="title-sub">
+        你在首爾厚岩洞的屋塔房失憶甦醒，身邊四位性格迥異的室友與鄰居只會說韓語——在笑料百出的敬語修羅場裡，邊談戀愛、邊從零起步掌握生活韓語。
+      </div>
+      <div class="title-meta-list">
+        <span class="meta-tag">9:16 直式電影介面</span>
+        <span class="meta-tag">港台繁中 × British EN</span>
+        <span class="meta-tag">課後生字／文法紀錄冊</span>
+        <span class="meta-tag">間隔錯題回收</span>
+        <span class="meta-tag">4 階漸進親密印記</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button class="primary-btn" id="btnStartGame" style="flex:1;padding:12px 18px;font-size:14px;">開始第一幕試玩</button>
+        <button class="secondary-btn" id="btnResumeGame" style="display:none;">繼續上次進度</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+       * 1. CANONICAL CHARACTERS & VISUAL STYLING
+       * ===================================================================== */
+      const CHARACTERS = {
+        minjun: {
+          id: "minjun",
+          ko: "하민준",
+          zh: "河敏俊",
+          en: "Ha Minjun",
+          role: "同齡室友 · 동갑",
+          register: "반말（半語）",
+          color: "#d97706",
+          hair: "#7c4a2d",
+          outfit: "#d99b52",
+          accent: "#f3e5d0",
+          milestone2: {
+            title: "羈絆升階 · 破冰心動（河敏俊）",
+            text: "敏俊自然地把剛擰開的香蕉牛奶遞到你唇邊，又順手替你撥開被晚風吹亂的額髮，耳尖微微泛紅：「야, 머리에 바람 다 맞았잖아. 가만히 있어 봐.」（「喂，頭髮全被風吹亂了啦，別動。」）"
+          }
+        },
+        doyun: {
+          id: "doyun",
+          ko: "서도윤",
+          zh: "徐道允",
+          en: "Seo Doyun",
+          role: "1F 縫隙咖啡館老闆 · 형",
+          register: "해요체（溫和敬語）",
+          color: "#0d9488",
+          hair: "#4a3326",
+          outfit: "#115e59",
+          accent: "#f5efe6",
+          milestone2: {
+            title: "羈絆升階 · 破冰心動（徐道允）",
+            text: "道允繞到你身後替你重新繫好咖啡師圍裙的腰帶，溫熱的呼吸輕輕掠過耳畔，語氣比平常更輕柔了幾分：「끈이 풀렸네요. 잠깐만요… 이제 됐어요.」（「帶子鬆了呢。稍等一下……好了。」）"
+          }
+        },
+        taehyun: {
+          id: "taehyun",
+          ko: "강태현",
+          zh: "姜泰賢",
+          en: "Kang Taehyun",
+          role: "境界別墅房東 · 대표님",
+          register: "하십시오체（正式敬語）",
+          color: "#3b82f6",
+          hair: "#1d2230",
+          outfit: "#1e3a5f",
+          accent: "#e2e8f0",
+          milestone2: {
+            title: "羈絆升階 · 破冰心動（姜泰賢）",
+            text: "姜泰賢推了推銀絲眼鏡，嘴上依舊冷靜公事公辦，修長手指卻破例上前替你理平微微翻起的襯衫領口，指尖停留了一拍才收回：「옷깃이 접혔습니다. 밤바람이 차니 여미십시오.」（「衣領摺到了。夜風微涼，請扣好。」）"
+          }
+        },
+        yeonwoo: {
+          id: "yeonwoo",
+          ko: "백연우",
+          zh: "白延宇",
+          en: "Baek Yeonwoo",
+          role: "閣樓百年書庫修復師",
+          register: "문어체 / 해라체（古雅短句）",
+          color: "#94a3b8",
+          hair: "#cbd5e1",
+          outfit: "#334155",
+          accent: "#e2e8f0",
+          milestone2: {
+            title: "羈絆升階 · 破冰心動（白延宇）",
+            text: "白延宇將桌案上暖黃的黃銅提燈往你面前挪近半寸，握著你的手腕示範古墨研筆的角度，清冷指尖透出淡淡墨香：「손목에 힘을 빼라. 그래, 지금처럼.」（「手腕放鬆。對，就像現在這樣。」）"
+          }
+        },
+        narrator: {
+          id: "narrator",
+          ko: "해설",
+          zh: "旁白",
+          en: "Narration",
+          role: "",
+          register: "",
+          color: "#e5933a"
+        }
+      };
+
+      /* =====================================================================
+       * 2. GLOSSARY DICTIONARY ([[word]] clickable lookup, HK/TW + en-GB)
+       * ===================================================================== */
+      const GLOSSARY = {
+        "일어났어": { base: "일어나다", zh: "醒來了／起床了（半語過去式）", en: "Woke up / got up (casual past)", note: "敏俊對同齡室友用 반말，對應敬語為 일어났어요。" },
+        "옥상": { base: "옥상", zh: "天台／屋頂", en: "Rooftop", note: "首爾常見用語；옥탑방 則指天台上的屋塔房。" },
+        "물": { base: "물", zh: "水", en: "Water", note: "日常最高頻名詞。" },
+        "아래층": { base: "아래층", zh: "樓下", en: "Downstairs / floor below", note: "縫隙咖啡館位於境界別墅一樓。" },
+        "옥탑방": { base: "옥탑방", zh: "屋塔房（天台小屋）", en: "Rooftop flat", note: "韓劇經典居住空間，視野開闊但冬冷夏熱。" },
+        "계십시오": { base: "계시다", zh: "請待在／請站住（最高敬語命令）", en: "Please remain / stay (formal honorific)", note: "있다 的尊稱動詞 계시다 ＋ -(으)십시오。" },
+        "건물": { base: "건물", zh: "建築物／大廈", en: "Building", note: "건물주＝業主／房東。" },
+        "성함": { base: "성함", zh: "尊姓大名（이름 的敬語）", en: "Your name (honorific)", note: "初次對陌生人或長輩問名字的正式說法。" },
+        "손님": { base: "손님", zh: "客人／訪客", en: "Guest / visitor", note: "延宇以極簡書面語短句稱呼你。" },
+        "기억": { base: "기억", zh: "記憶", en: "Memory", note: "기억하다＝記得。" },
+        "이것": { base: "이것", zh: "這個（近指代名詞）", en: "This thing", note: "獨立作名詞用；若直接修飾名詞改用 이（如 이 의자）。" },
+        "안": { base: "안", zh: "不（否定副詞）", en: "Not (short negation)", note: "放於動詞／形容詞前，例：안 먹어요。" },
+        "카페": { base: "카페", zh: "咖啡館／咖啡店", en: "Café", note: "加 에 表靜態位置，加 에서 表動作場所。" },
+        "서고": { base: "서고", zh: "書庫", en: "Book archive / library", note: "白延宇居住的閣樓「百年書庫」。" },
+        "책": { base: "책", zh: "書本", en: "Book", note: "量詞為 권（本）。" },
+        "등불": { base: "등불", zh: "燈火／提燈", en: "Lantern light", note: "延宇案頭長明不滅的黃銅煤油提燈。" },
+        "라면": { base: "라면", zh: "即食麵／泡麵／拉麵", en: "Instant noodles / ramyeon", note: "敏俊深夜最愛的宵夜，也是延宇眼中的「悲劇」。" },
+        "갈까": { base: "가다 + -(으)ㄹ까", zh: "要不要去？（半語提議）", en: "Shall we go? (casual)", note: "敬語對應形式為 갈까요?。" },
+        "비극": { base: "비극", zh: "悲劇", en: "Tragedy", note: "延宇對超商杯麵的冷面評價：라면은 비극이다。" },
+        "열한 시 삼십 분": { base: "11:30", zh: "十一點三十分", en: "Half past eleven", note: "小時用固有數詞（열한 시），分鐘用漢字數詞（삼십 분）。" },
+        "주세요": { base: "주다 + -(으)세요", zh: "請給我……", en: "Please give me...", note: "點餐與購物必備禮貌句型。" },
+        "한 잔": { base: "하나 + 잔", zh: "一杯", en: "One cup / glass", note: "하나 接量詞時縮為 한（두/세/네 亦同）。" },
+        "두 인분": { base: "둘 + 인분", zh: "兩人份", en: "Two portions", note: "韓國餐廳點餐常用量詞 인분。" },
+        "먹을까": { base: "먹다 + -(으)ㄹ까", zh: "一起吃好嗎？（半語）", en: "Shall we eat? (casual)", note: "收尾音動詞接 -을까。" },
+        "아홉 시": { base: "9:00", zh: "九點", en: "Nine o'clock", note: "固有數詞 9 為 아홉。" },
+        "시장": { base: "시장", zh: "傳統市場／街市", en: "Traditional market", note: "厚岩傳統市場位於南山腳下。" },
+        "버스": { base: "버스", zh: "巴士／公車", en: "Bus", note: "交通工具後接 -(으)로 表示「搭乘……」。" },
+        "가까워": { base: "가깝다", zh: "很近（ㅂ 不規則變化）", en: "Near / close (ㅂ irregular)", note: "가깝다 → 가까워(요)。" },
+        "지하철": { base: "지하철", zh: "地鐵", en: "Underground / subway", note: "首爾 4 號線淑大入口站可直達厚岩洞一帶。" },
+        "걸어요": { base: "걷다", zh: "走路（ㄷ 不規則變化）", en: "Walk (ㄷ irregular)", note: "걷다 → 걸어요。" },
+        "두 시": { base: "2:00", zh: "兩點鐘", en: "Two o'clock", note: "小時必用固有數詞 두 시，不可誤說 이 시。" },
+        "여보세요": { base: "여보세요", zh: "喂（接聽電話用語）", en: "Hello (on the phone)", note: "僅限通話使用，面對面絕不可說 여보세요。" },
+        "장마": { base: "장마", zh: "梅雨季", en: "Monsoon / rainy season", note: "韓國初夏常見連續降雨。" },
+        "비": { base: "비", zh: "雨", en: "Rain", note: "비가 오다＝下雨。" },
+        "날씨": { base: "날씨", zh: "天氣", en: "Weather", note: "날씨가 맑다＝天氣晴朗。" },
+        "휴일": { base: "휴일", zh: "假日／公眾假期", en: "Holiday / day off", note: "與週末 주말 常搭配使用。" },
+        "드셨습니까": { base: "드시다", zh: "您用過餐了嗎？（먹다 的尊稱）", en: "Have you eaten? (formal honorific)", note: "對長輩或上司問吃飯與否，用 드시다 而非 먹다。" }
+      };
+
+      /* =====================================================================
+       * 3. FULL ACT 1 SCRIPT DATA (B01, FT-01, B02, FT-02, B03+FB-M1, Ch.4+FT-03)
+       * ===================================================================== */
+      const SCENES = [
+        {
+          id: "B01",
+          kind: "beat",
+          act: 1,
+          chapter: 1,
+          chapterTitle: "屋塔房甦醒與敬語修羅場",
+          bg: "rooftop_morning",
+          mood: "normal",
+          yonsei: "연세 한국어 1-1 第 1–3 課",
+          topik: 1,
+          cultureNote: "韓國初次見面面對屋主或長輩時，終結語尾決定第一印象；對同齡室友可用半語（반말），對房東誤說半語會立刻社死。",
+          summary: "你在首爾厚岩洞的屋塔房失憶甦醒，只記得怎麼拼唸韓文字母。室友河敏俊與樓下咖啡館老闆徐道允剛安撫完你，一身西裝的房東姜泰賢突然推門查房，閣樓的白延宇亦悄然現身。",
+          turns: [
+            {
+              speaker: "minjun",
+              preset: "warm",
+              cue: "act1_b01_minjun_wakeup_relief.mp4",
+              ko: "어, [[일어났어]]? 야, 괜찮아? 갑자기 [[옥상]]에서 쓰러져서 깜짝 놀랐잖아. 여기 [[물]] 있어, 천천히 마셔!",
+              zh: "喔，醒來了？喂，沒事吧？你突然在天台暈倒，嚇死我了。這裡有水，慢慢喝！",
+              en: "Oh, you're awake? Hey, are you alright? You suddenly collapsed on the rooftop and scared me half to death. Here's some water—drink slowly!"
+            },
+            {
+              speaker: "doyun",
+              preset: "warm",
+              cue: "act1_b01_doyun_gentle_intro.mp4",
+              ko: "민준아, 너무 크게 말하지 마요. 어서 오세요—저는 [[아래층]] 카페 주인 서도윤이에요. 여기는 [[옥탑방]]이에요. 지금 [[물]] 마셔요, 괜찮아요.",
+              zh: "敏俊，別喊那麼大聲。歡迎你——我是樓下咖啡館老闆徐道允。這裡是屋塔房。現在先喝口水，沒關係喔。",
+              en: "Minjun, don't shout so loudly. Welcome—I'm Seo Doyun, the owner of the café downstairs. This is the rooftop flat. Have some water now; you're quite safe."
+            },
+            {
+              speaker: "taehyun",
+              preset: "shock",
+              cue: "act1_b01_taehyun_strict_check.mp4",
+              ko: "거기 서 [[계십시오]]. 저는 이 [[건물]] 소유주 강태현입니다. [[성함]]이 무엇입니까?",
+              zh: "請站住。我是這棟建築的持有人姜泰賢。請問您尊姓大名？",
+              en: "Please stay right there. I am Kang Taehyun, the owner of this building. May I ask your name?"
+            },
+            {
+              speaker: "yeonwoo",
+              preset: "idle",
+              cue: "act1_b01_yeonwoo_epigram_entry.mp4",
+              ko: "창문이 열렸다. 낯선 [[손님]]이 왔다. [[기억]]은 열쇠다.",
+              zh: "窗戶開了。陌生的客人來了。記憶是鑰匙。",
+              en: "The window has opened. A stranger has arrived. Memory is the key."
+            },
+            {
+              speaker: "doyun",
+              preset: "warm",
+              cue: "act1_b01_doyun_paraphrase_bridge.mp4",
+              ko: "아, 위층 백연우 씨예요. 천천히 기억을 찾으면 된다는 말이에요. 자, 강 대표님께 먼저 인사해요.",
+              zh: "啊，那是樓上的白延宇先生。他的意思是慢慢找回記憶就好。來，先向姜代表打聲招呼吧。",
+              en: "Ah, that's Baek Yeonwoo from the attic. He simply means you can recover your memories gradually. Go on, greet Mr Kang first."
+            }
+          ],
+          choice: {
+            promptZh: "房東姜泰賢正推了推銀絲眼鏡嚴肅盯著你。初次面對屋主，該怎麼開口打招呼才得體？",
+            promptEn: "Your landlord Kang Taehyun adjusts his glasses sternly. How should you greet him formally?",
+            options: [
+              {
+                id: "pass",
+                isCorrect: true,
+                ko: "안녕하십니까? 저는 이 옥탑방에 사는 새 입주자입니다.",
+                hintZh: "以正式敬語自我介紹",
+                reactionSpeaker: "taehyun",
+                reactionPreset: "warm",
+                reactionKo: "…예의가 바르시군요. 좋습니다. 이 방에서 편히 쉬십시오.",
+                reactionZh: "……您很有禮貌。很好，請在這間房裡安心休息。（他微不可察地放緩眉宇，替你調高了暖氣。）",
+                reactionEn: "...How polite. Very well. Please rest comfortably in this flat."
+              },
+              {
+                id: "mistake",
+                isCorrect: false,
+                ko: "안녕! 여기 물 줘.",
+                hintZh: "學剛才敏俊的輕鬆口氣說話",
+                reactionSpeaker: "taehyun",
+                reactionPreset: "shock",
+                reactionKo: "…방금 저한테 반말을 하신 겁니까?! 민준 씨, 지금 당장 설명하십시오!",
+                reactionZh: "……您剛才竟然對我說半語嗎？！河敏俊，立刻給我解釋清楚！（敏俊當場九十度鞠躬求饒，道允連忙端茶解圍。）",
+                reactionEn: "...Did you just speak casually to me?! Minjun, explain yourself at once!",
+                callback: {
+                  id: "cb_main_01",
+                  cue: "cb_main_01_hallway_lease.mp4",
+                  bg: "rooftop_morning",
+                  li: "taehyun",
+                  remainingPts: 0,
+                  locationZh: "二樓走廊查房（全新地點 · 房屋租約）",
+                  setupSpeaker: "taehyun",
+                  setupKo: "어제 드린 임대 계약서는 작성하셨습니까? 오늘도 어제처럼 말하시면 곤란합니다.",
+                  setupZh: "昨天交給您的租約填好了嗎？今天要是再像昨天那樣說話可就傷腦筋了。",
+                  setupEn: "Have you completed the tenancy agreement? I trust we shan't repeat yesterday's slip.",
+                  promptZh: "拿著簽好字的房屋租約迎面遇上姜泰賢，這次用正確的正式敬語把文件交給他吧！",
+                  options: [
+                    {
+                      isCorrect: true,
+                      ko: "안녕하십니까, 대표님. 여기 서류 확인해 주십시오.",
+                      hintZh: "正式敬語問候＋請他確認文件",
+                      reactionKo: "아주 정확합니다. 어제보다 훨씬 나아지셨군요.",
+                      reactionZh: "非常精準。比昨天進步多了。（他微微頷首，收下租約。）",
+                      reactionEn: "Spot on. Much improved since yesterday."
+                    },
+                    {
+                      isCorrect: false,
+                      ko: "안녕, 태현! 서류 봐!",
+                      hintZh: "直接叫名字遞給他",
+                      reactionKo: "…호흡을 가다듬겠습니다. '안녕하십니까, 확인해 주십시오'입니다. 꼭 기억하십시오.",
+                      reactionZh: "……我深呼吸一下。是「안녕하십니까, 확인해 주십시오」，請務必牢記。",
+                      reactionEn: "...Allow me a deep breath. It is '안녕하십니까, 확인해 주십시오.' Please remember it."
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          lesson: {
+            title: "Ch. 1 重點｜初次見面與四種語體",
+            vocab: ["일어났어", "옥탑방", "아래층", "계십시오", "성함", "기억"],
+            grammar: [
+              {
+                id: "g_imnida",
+                title: "-입니다 / -입니까?（正式敬語陳述與提問）",
+                zh: "對初次見面的長輩、屋主或正式場合使用，接在名詞後方表示「是……／請問是……嗎？」。",
+                en: "Formal polite copula used with landlords, superiors, or strangers ('I am... / Is it...?').",
+                exampleKo: "저는 이 건물 소유주 강태현입니다. 성함이 무엇입니까?",
+                exampleZh: "我是這棟建築的持有人姜泰賢。請問您尊姓大名？",
+                mirror: [
+                  { li: "minjun", text: "나는 민준이야." },
+                  { li: "doyun", text: "저는 서도윤이에요." },
+                  { li: "taehyun", text: "저는 강태현입니다." },
+                  { li: "yeonwoo", text: "여기는 서고다." }
+                ]
+              }
+            ]
+          }
+        },
+
+        /* FT-01 */
+        {
+          id: "FT-01",
+          kind: "freetime",
+          act: 1,
+          chapter: 1,
+          chapterTitle: "厚岩洞首夜的屋塔房巡禮",
+          bg: "rooftop_evening",
+          mood: "normal",
+          yonsei: "연세 한국어 1-1",
+          topik: 1,
+          introZh: "晚霞染紅了南山首爾塔。搬來厚岩洞的第一個夜晚，屋塔房裡四位室友與鄰居各自向你發出邀請——今晚你想陪誰一起熟悉新環境？",
+          introEn: "Sunset colours Namsan Seoul Tower. On your first evening in Huam-dong, who will you spend tonight with?",
+          routes: {
+            minjun: {
+              locZh: "屋塔房陽台欄杆 · 香蕉牛奶巡禮",
+              bg: "rooftop_evening",
+              cue: "ft_01_minjun_terrace_tour.mp4",
+              turns: [
+                {
+                  speaker: "minjun",
+                  preset: "warm",
+                  ko: "자, [[이것]] 봐! 저기 남산타워 보여? 우리 [[옥탑방]]에 책상하고 침대가 있어.",
+                  zh: "來，看這個！那邊看得到南山塔吧？我們屋塔房裡有書桌跟床。",
+                  en: "Look at this! Can you see Namsan Tower over there? Our rooftop flat has a desk and a bed."
+                },
+                {
+                  speaker: "minjun",
+                  preset: "warm",
+                  ko: "근데 냉장고에 밥은 없어. 난 요리 잘 [[안]] 해. 너는 여기 마음에 들어?",
+                  zh: "不過雪櫃／冰箱裡沒有飯喔，我不太會下廚。你喜歡這裡嗎？",
+                  en: "There's no food in the fridge though—I don't really cook. Do you like it here?"
+                }
+              ],
+              choice: {
+                promptZh: "用輕鬆的同齡半語回應敏俊，問問屋裡有沒有電視！",
+                promptEn: "Reply casually to Minjun and ask if there is a television.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "응, 저것은 의자야? 의자하고 탁자가 있어서 좋아! 근데 텔레비전은 없어?",
+                    hintZh: "用 저것、하고 與 없어 自然提問",
+                    reactionKo: "오, 완전 정확해! 텔레비전은 없어, 대신 내가 밤마다 떠들어 줄게!",
+                    reactionZh: "喔，完全正確！電視是沒有啦，不過我每晚負責陪你聊天！",
+                    reactionEn: "Spot on! No telly, I'm afraid—so I'll keep you entertained every night instead!"
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "응, 이것 텔레비전 안 있어요?",
+                    hintZh: "把「沒有」直譯成 안 있어요",
+                    reactionKo: "하하, 잠깐! '안 있어요'가 아니라 '없어'야! 바나나우유부터 마시고 천천히 가자.",
+                    reactionZh: "哈哈，等一下！不是「안 있어요」，「沒有」要直接說「없어」啦！先喝香蕉牛奶慢慢來。",
+                    reactionEn: "Haha, hold on! It's '없어', not '안 있어요'! Have some banana milk first.",
+                    callback: {
+                      id: "cb_01_minjun",
+                      cue: "cb_01_minjun_cvs_bench.mp4",
+                      bg: "huam_market",
+                      li: "minjun",
+                      remainingPts: 7,
+                      locationZh: "巷口便利商店木長椅（全新地點 · 宵夜餐具）",
+                      setupSpeaker: "minjun",
+                      setupKo: "어, 편의점에서 김밥 샀는데 봉투 안에 뭐가 들어 있는지 볼래?",
+                      setupZh: "喔，在便利商店買了飯捲，你看看袋子裡面有什麼餐具？",
+                      setupEn: "Bought some kimbap from the convenience shop—have a look what's inside the bag!",
+                      promptZh: "這次別再說 안 있어요 囉！用正確的 있다 / 없다 問問有沒有筷子和湯匙。",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "이것은 젓가락이야? 저기 숟가락하고 휴지도 있어?",
+                          hintZh: "使用 이것은、하고 與 있어",
+                          reactionKo: "이야, 완벽하게 기억했네! 응, 다 있어! 같이 먹자!",
+                          reactionZh: "哇，完全記住了呢！對，全都有！我們開動吧！",
+                          reactionEn: "You remembered it brilliantly! Yep, we've got everything. Let's tuck in!"
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "숟가락 안 있어요?",
+                          hintZh: "再次誤用 안 있어요",
+                          reactionKo: "에이, 또 '안 있어요'! '없어?'라고 해 봐—다음엔 꼭 맞추기다!",
+                          reactionZh: "欸，又說「안 있어요」啦！記得是「없어?」，下次一定答對喔！",
+                          reactionEn: "Oi, not '안 있어요' again! Remember it's '없어?'!"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-01 重點｜存在「있다 / 없다」與並列「하고」",
+                vocab: ["이것", "안", "옥탑방"],
+                grammar: [
+                  {
+                    id: "g_itda_eopda",
+                    title: "있다（有／在）vs 없다（沒有／不在）",
+                    zh: "韓語表達「沒有」不用 안 있다，而是直接用獨立動詞 없다（半語 없어／敬語 없어요）。",
+                    en: "Use the dedicated verb 없다 ('not to exist/have') instead of 안 있다.",
+                    exampleKo: "우리 옥탑방에 책상하고 침대가 있어. 텔레비전은 없어.",
+                    exampleZh: "我們屋塔房裡有書桌跟床，沒有電視。",
+                    mirror: [
+                      { li: "minjun", text: "시간 있어? / 없어." },
+                      { li: "doyun", text: "시간 있어요? / 없어요." },
+                      { li: "taehyun", text: "시간이 있습니까? / 없습니다." },
+                      { li: "yeonwoo", text: "시간은 있다. / 없다." }
+                    ]
+                  }
+                ]
+              }
+            },
+
+            doyun: {
+              locZh: "1F 縫隙咖啡館 · 打烊後的洋甘菊茶",
+              bg: "cafe_teum",
+              cue: "ft_01_doyun_closing_tea.mp4",
+              turns: [
+                {
+                  speaker: "doyun",
+                  preset: "warm",
+                  ko: "밤에는 카페가 참 조용해요. 저는 보통 [[카페]]에서 음악을 들어요.",
+                  zh: "夜晚的咖啡館非常安靜。我平常都會在咖啡館裡聽音樂。",
+                  en: "The café is wonderfully quiet at night. I usually listen to music here in the café."
+                },
+                {
+                  speaker: "doyun",
+                  preset: "warm",
+                  ko: "지금은 손님이 [[카페]]에 없어요. 편하게 앉아서 차 마셔요. 오늘 하루 어땠어요?",
+                  zh: "現在店裡沒有客人了。請輕鬆坐著喝茶吧。今天過得怎麼樣？",
+                  en: "There are no customers in the café now. Sit comfortably and enjoy your tea. How was your day?"
+                }
+              ],
+              choice: {
+                promptZh: "用溫和敬語告訴道允：你現在待在咖啡館裡，且在這裡學韓語很開心。（留意 에 與 에서 的分別！）",
+                promptEn: "Tell Doyun politely that you are in the café and enjoy studying Korean here.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "지금 카페에 있어요. 여기 카페에서 한국어를 공부해서 좋아요.",
+                    hintZh: "靜態存在用 에，動作場所用 에서",
+                    reactionKo: "와, '에'하고 '에서'를 벌써 완벽하게 쓰네요. 다음에도 모르는 말 있으면 제일 먼저 나한테 물어봐요.",
+                    reactionZh: "哇，你已經把「에」跟「에서」用得這麼完美了。下次有不懂的話，也要第一個來問我喔。",
+                    reactionEn: "My word, you've mastered 에 and 에서 already. Next time you encounter an unfamiliar word, come ask me first."
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "지금 카페에서 있어요. 여기 카페에 공부해요.",
+                    hintZh: "把 에 與 에서 對調了",
+                    reactionKo: "후후, 두 개가 살짝 바뀌었어요. 그냥 있을 때는 '카페에', 무언가 할 때는 '카페에서'예요. 천천히 해도 괜찮아요.",
+                    reactionZh: "呵呵，兩個稍微對調了喔。單純待著用「카페에」，做動作時用「카페에서」。慢慢來沒關係。",
+                    reactionEn: "Heh, those two were swapped. Use 에 for simply being somewhere, and 에서 for doing an action there.",
+                    callback: {
+                      id: "cb_01_doyun",
+                      cue: "cb_01_doyun_mailbox_corner.mp4",
+                      bg: "cafe_teum",
+                      li: "doyun",
+                      remainingPts: 7,
+                      locationZh: "一樓信箱區（全新地點 · 烘焙豆快遞與信件）",
+                      setupSpeaker: "doyun",
+                      setupKo: "어, 우체통에 새 편지가 와 있네요! 이 편지는 어디에서 읽을 거예요?",
+                      setupZh: "喔，信箱裡有新信來了呢！這封信你打算在哪裡讀呀？",
+                      setupEn: "Oh, there's a new letter in the postbox! Where will you read it?",
+                      promptZh: "區分靜態位置（在信箱裡）與動作場所（在房間裡讀）回答道允吧！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "편지가 우체통에 있어요. 그리고 저는 방에서 읽어요.",
+                          hintZh: "우체통에 있어요 ＋ 방에서 읽어요",
+                          reactionKo: "완벽해요! 이제 장소 조사는 걱정 없겠네요.",
+                          reactionZh: "太完美了！這下場所助詞完全不用擔心了呢。",
+                          reactionEn: "Spotless! Location particles won't trouble you any longer."
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "편지가 우체통에서 있어요. 방에 읽어요.",
+                          hintZh: "再次對調 에 與 에서",
+                          reactionKo: "아까처럼 살짝 헷갈렸네요. '있다'는 에, '읽다'는 에서예요!",
+                          reactionZh: "跟剛才一樣稍微搞混了呢。「있다」搭 에，「읽다」搭 에서 喔！",
+                          reactionEn: "Mixed up just as before—pair 있다 with 에, and 읽다 with 에서!"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-01 重點｜場所助詞「에」vs「에서」",
+                vocab: ["카페", "아래층"],
+                grammar: [
+                  {
+                    id: "g_e_eseo",
+                    title: "場所助詞 에（靜態位置）vs 에서（動作發生場所）",
+                    zh: "搭配 있다/없다/살다 表示靜態位置用 에；搭配喝咖啡、讀書、吃飯等動作動詞用 에서。",
+                    en: "Use 에 for static location (있다/없다) and 에서 for places where an action takes place.",
+                    exampleKo: "지금 카페에 있어요. 카페에서 커피를 마셔요.",
+                    exampleZh: "我現在在咖啡館裡。我在咖啡館裡喝咖啡。",
+                    mirror: [
+                      { li: "minjun", text: "방에 있어. 방에서 라면 먹어." },
+                      { li: "doyun", text: "카페에 있어요. 카페에서 차 마셔요." },
+                      { li: "taehyun", text: "3층에 있습니다. 3층에서 일합니다." },
+                      { li: "yeonwoo", text: "서고에 있다. 서고에서 읽는다." }
+                    ]
+                  }
+                ]
+              }
+            },
+
+            taehyun: {
+              locZh: "二樓公告欄 · 樓層配置核對",
+              bg: "rooftop_evening",
+              cue: "ft_01_taehyun_notice_board.mp4",
+              turns: [
+                {
+                  speaker: "taehyun",
+                  preset: "idle",
+                  ko: "아직 안 주무셨습니까? 1층은 [[카페]]입니다. 그리고 4층 위가 [[옥탑방]]입니다.",
+                  zh: "您還沒就寢嗎？一樓是咖啡館，而四樓上方就是屋塔房。",
+                  en: "Still awake? The ground floor is the café, and the rooftop flat sits above the fourth floor."
+                },
+                {
+                  speaker: "taehyun",
+                  preset: "idle",
+                  ko: "[[건물]] 안에 관리실은 없습니다. 문의 사항이 있으면 저에게 직접 말씀하십시오.",
+                  zh: "這棟建築裡沒有管理室。若有任何疑問，請直接向我反映。",
+                  en: "There is no concierge desk in this building. Should you have enquiries, speak to me directly."
+                }
+              ],
+              choice: {
+                promptZh: "以標準正式敬語回覆姜泰賢，並禮貌詢問他的辦公室在哪一層。",
+                promptEn: "Reply formally to Taehyun and ask which floor his office is on.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "네, 알겠습니다. 대표님 사무실은 몇 층에 있습니까?",
+                    hintZh: "全句維持 하십시오체（-습니다 / -습니까?）",
+                    reactionKo: "정확한 표현입니다. 제 서재는 3층에 있습니다. 계단 조심하십시오.",
+                    reactionZh: "非常精準的表達。我的書房在三樓。上下樓梯請小心。（他順手替你按亮了感應燈。）",
+                    reactionEn: "Most accurate. My study is on the third floor. Mind the stairs."
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "네, 알아요. 대표님 방은 어디에 있어?",
+                    hintZh: "句尾不小心掉回半語",
+                    reactionKo: "…문장 끝에서 갑자기 반말로 떨어지셨군요. '어디에 있습니까?'라고 끝까지 유지하십시오.",
+                    reactionZh: "……您在句尾突然掉回半語了。請從頭到尾維持「어디에 있습니까?」。（他雖推了推眼鏡，仍把三樓門牌寫在名片背面遞給你。）",
+                    reactionEn: "...Your register dropped to casual at the end. Please maintain '어디에 있습니까?' throughout.",
+                    callback: {
+                      id: "cb_01_taehyun",
+                      cue: "cb_01_taehyun_boiler_door.mp4",
+                      bg: "rooftop_evening",
+                      li: "taehyun",
+                      remainingPts: 7,
+                      locationZh: "屋塔房外鍋爐門前（全新地點 · 暖氣管線檢查）",
+                      setupSpeaker: "taehyun",
+                      setupKo: "밤새 난방이 잘 되는지 확인하러 올라왔습니다. 보일러실 위치는 기억하십니까?",
+                      setupZh: "我上來確認今晚暖氣是否運作正常。您記得鍋爐室的位置嗎？",
+                      setupEn: "I came up to check the heating. Do you recall where the boiler room is?",
+                      promptZh: "保持完整正式敬語向姜泰賢確認鍋爐室位置！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "대표님, 보일러실은 저쪽에 있습니까? 여기가 맞습니까?",
+                          hintZh: "全程使用 -습니까? 提問",
+                          reactionKo: "정확합니다. 아주 깔끔하게 익히셨군요.",
+                          reactionZh: "完全正確。您學得非常俐落。",
+                          reactionEn: "Precisely. You've learnt that most cleanly."
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "보일러실은 저기 있어?",
+                          hintZh: "再次使用半語",
+                          reactionKo: "다시 한 번 말씀드립니다. '저쪽에 있습니까?'입니다.",
+                          reactionZh: "再提醒您一次，是「저쪽에 있습니까?」。",
+                          reactionEn: "Once more: it is '저쪽에 있습니까?'."
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-01 重點｜正式疑問句「-습니까? / -입니까?」",
+                vocab: ["건물", "카페", "옥탑방"],
+                grammar: [
+                  {
+                    id: "g_seumnikka",
+                    title: "-습니다 / -습니까?（正式格式敬語）",
+                    zh: "對屋主、上司或公事場合提問時，動詞／形容詞收尾音接 -습니까?，無收尾音接 -ㅂ니까?。",
+                    en: "Formal interrogative ending used in professional or deferential speech.",
+                    exampleKo: "대표님 사무실은 몇 층에 있습니까? 제 서재는 3층에 있습니다.",
+                    exampleZh: "請問代表辦公室在哪一層？我的書房在三樓。",
+                    mirror: [
+                      { li: "minjun", text: "어디에 있어?" },
+                      { li: "doyun", text: "어디에 있어요?" },
+                      { li: "taehyun", text: "어디에 있습니까?" },
+                      { li: "yeonwoo", text: "어디에 있는가?" }
+                    ]
+                  }
+                ]
+              }
+            },
+
+            yeonwoo: {
+              locZh: "閣樓百年書庫 · 黃銅提燈初訪",
+              bg: "attic_library",
+              cue: "ft_01_yeonwoo_attic_lantern.mp4",
+              turns: [
+                {
+                  speaker: "yeonwoo",
+                  preset: "idle",
+                  ko: "밤은 조용하다. 여기는 [[서고]]다. 오래된 [[책]]이 많다.",
+                  zh: "夜晚很安靜。這裡是書庫。古老的書很多。",
+                  en: "The night is quiet. This is the archive. Old books abound."
+                },
+                {
+                  speaker: "yeonwoo",
+                  preset: "idle",
+                  ko: "이 책은 무겁다. 그러나 저 [[등불]]은 밝다. 너는 무엇을 찾는가?",
+                  zh: "這本書很重。然而那盞提燈很亮。你在尋找什麼？",
+                  en: "This volume is heavy, yet that lantern burns bright. What do you seek?"
+                }
+              ],
+              choice: {
+                promptZh: "面對說話像古書摘句的白延宇，禮貌誇獎書庫裡有很多書、氣氛又安靜吧！",
+                promptEn: "Compliment Yeonwoo politely on the many books and peaceful atmosphere.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "여기에 책이 많고 정말 조용해요. 이 등불도 멋있어요.",
+                    hintZh: "用 -고 連接「書很多」與「很安靜」",
+                    reactionKo: "…눈이 밝구나. 서고의 밤을 이해하는 자는 드물다. 가끔 올라와도 좋다.",
+                    reactionZh: "……眼光倒是不錯。懂得書庫夜晚的人很少。偶爾上來坐坐也無妨。（他唇角勾起極淡的弧度。）",
+                    reactionEn: "...A discerning eye. Few appreciate the quiet of the archive. You may visit occasionally."
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "여기 책이 없고 시끄러워요.",
+                    hintZh: "反義詞記反了（沒有書又吵鬧）",
+                    reactionKo: "눈앞에 책이 천 권인데 없다고 하다니. 흥미로운 농담이다.",
+                    reactionZh: "眼前明明有一千本書，卻說沒有。真是有趣的笑話。（他把「많다」與「조용하다」寫在書籤上交給你。）",
+                    reactionEn: "A thousand volumes before your eyes, yet you claim there are none. An intriguing jest.",
+                    callback: {
+                      id: "cb_01_yeonwoo",
+                      cue: "cb_01_yeonwoo_moonlit_rack.mp4",
+                      bg: "rooftop_evening",
+                      li: "yeonwoo",
+                      remainingPts: 7,
+                      locationZh: "月光屋頂曬衣架旁（全新地點 · 晚風賞星）",
+                      setupSpeaker: "yeonwoo",
+                      setupKo: "오늘 밤하늘을 올려다보아라. 네 눈에는 무엇이 보이는가?",
+                      setupZh: "抬頭看看今晚的夜空吧。你眼裡看見了什麼？",
+                      setupEn: "Gaze up at tonight's sky. What do you see?",
+                      promptZh: "用正確的 많다 ＋ -고 讚美今晚星星很多、微風涼爽！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "오늘 밤하늘에 별이 많고 바람이 시원해요.",
+                          hintZh: "별이 많고 ＋ 바람이 시원해요",
+                          reactionKo: "…이제 제법 정확히 표현하는구나. 고요하고 좋은 밤이다.",
+                          reactionZh: "……如今表達得頗為精準了。真是寧靜美好的夜晚。",
+                          reactionEn: "...Quite articulate now. A serene and pleasant night."
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "별이 없고 시끄러워요.",
+                          hintZh: "再次說反",
+                          reactionKo: "허허, 또 반대로 말했구나. '많고 시원해요'를 기억하거라.",
+                          reactionZh: "呵呵，又說反了呢。記住是「많고 시원해요」。",
+                          reactionEn: "Heh, backwards again. Remember '많고 시원해요'."
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-01 重點｜形容詞連接「-고」與微格言平敘體「-다」",
+                vocab: ["서고", "책", "등불"],
+                grammar: [
+                  {
+                    id: "g_go_da",
+                    title: "-고（而且／並列連接）& 延宇書面短句 -다",
+                    zh: "動詞／形容詞詞幹接 -고 表示並列「既……又……」；延宇的極簡平敘句以 -다 結尾，相當於日常的 -아요/어요。",
+                    en: "Attach -고 to link clauses ('and'); Yeonwoo's literary -다 corresponds to everyday -아요/어요.",
+                    exampleKo: "여기에 책이 많고 정말 조용해요.",
+                    exampleZh: "這裡書很多，而且非常安靜。",
+                    mirror: [
+                      { li: "minjun", text: "책이 많고 조용해." },
+                      { li: "doyun", text: "책이 많고 조용해요." },
+                      { li: "taehyun", text: "책이 많고 조용합니다." },
+                      { li: "yeonwoo", text: "책이 많고 조용하다." }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+
+        /* B02 */
+        {
+          id: "B02",
+          kind: "beat",
+          act: 1,
+          chapter: 2,
+          chapterTitle: "燒焦泡麵與縫隙咖啡館",
+          bg: "cafe_teum",
+          mood: "normal",
+          yonsei: "연세 한국어 1-1 第 4–5 課",
+          topik: 1,
+          cultureNote: "韓國報時「小時（시）」用固有數詞（한 시, 열한 시），「分鐘（분）」用漢字數詞（삼십 분）；冰美式（아이스 아메리카노）是首爾四季必點飲品。",
+          summary: "敏俊早上煮拉麵差點燒穿平底鍋，被下樓的白延宇冷評為「穀物的悲劇」。道允笑著邀你到一樓縫隙咖啡館打工學點餐與報時，剛好迎來點冰美式的姜泰賢！",
+          turns: [
+            {
+              speaker: "minjun",
+              preset: "shock",
+              cue: "act1_b02_minjun_burnt_ramen.mp4",
+              ko: "악! 망했어! 아까 [[라면]]을 끓였는데 냄비가 다 탔어! 우리 그냥 아래층 카페에 [[갈까]]?",
+              zh: "啊！完蛋了！剛才煮拉麵結果鍋子整個燒焦！我們乾脆去樓下咖啡館好不好？",
+              en: "Argh, disaster! I boiled ramyeon earlier and scorched the whole pan! Shall we just head downstairs to the café?"
+            },
+            {
+              speaker: "yeonwoo",
+              preset: "idle",
+              cue: "act1_b02_yeonwoo_ramen_tragedy.mp4",
+              ko: "[[라면]]은 [[비극]]이다. 곡물의 슬픔이다.",
+              zh: "泡麵是悲劇。是穀物的哀傷。",
+              en: "Instant noodles are a tragedy. The sorrow of grain."
+            },
+            {
+              speaker: "doyun",
+              preset: "warm",
+              cue: "act1_b02_doyun_cafe_training.mp4",
+              ko: "어서 와요. 지금 [[열한 시 삼십 분]]이에요. 손님이 오면 메뉴를 [[주세요]]로 연습해 볼까요? 아, 강 대표님 오셨네요!",
+              zh: "歡迎光臨。現在是十一點三十分喔。客人來了我們練習點餐好嗎？啊，姜代表來了！",
+              en: "Welcome in. It's half past eleven now. Shall we practise taking orders? Ah, here comes Mr Kang!"
+            },
+            {
+              speaker: "taehyun",
+              preset: "idle",
+              cue: "act1_b02_taehyun_coffee_order.mp4",
+              ko: "안녕하십니까. 아이스 아메리카노 [[한 잔]] [[주세요]].",
+              zh: "您好。請給我一杯冰美式咖啡。",
+              en: "Good morning. One iced Americano, please."
+            }
+          ],
+          choice: {
+            promptZh: "身為見習店員，請用禮貌的敬語引導姜泰賢入座，並確認他點的一杯冰美式！",
+            promptEn: "As the café trainee, politely invite Taehyun to sit and confirm his iced Americano.",
+            options: [
+              {
+                id: "pass",
+                isCorrect: true,
+                ko: "네, 대표님! 이쪽에 앉으십시오. 아이스 아메리카노 한 잔 곧 드리겠습니다.",
+                hintZh: "使用 -(으)십시오 ＋ 固有數詞量詞 한 잔",
+                reactionSpeaker: "taehyun",
+                reactionPreset: "warm",
+                reactionKo: "아주 깔끔한 응대입니다. 어제보다 훨씬 좋아졌습니다.",
+                reactionZh: "非常俐落的接待，比昨天進步很多。（敏俊在吧檯後向你豎起雙手大拇指！）",
+                reactionEn: "A remarkably neat service. Much improved since yesterday."
+              },
+              {
+                id: "mistake",
+                isCorrect: false,
+                ko: "네, 여기 앉아! 아이스 아메리카노 일 잔 줄게!",
+                hintZh: "不小心用了半語與漢字數詞 일 잔",
+                reactionSpeaker: "taehyun",
+                reactionPreset: "shock",
+                reactionKo: "…'일 잔'이 아니라 '한 잔'입니다. 그리고 손님에게 '앉아'라고 하시면 안 됩니다!",
+                reactionZh: "……不是「일 잔」而是「한 잔」！而且絕不能對客人說「坐下（半語）」！（道允笑著把量詞小卡貼在收銀機旁解圍。）",
+                reactionEn: "...It is '한 잔', not '일 잔'. And you must never tell a guest 'sit' casually!",
+                callback: {
+                  id: "cb_main_02",
+                  cue: "cb_main_02_bakery_counter.mp4",
+                  bg: "huam_market",
+                  li: "doyun",
+                  remainingPts: 0,
+                  locationZh: "巷口社區麵包坊（全新地點 · 麵包與牛奶）",
+                  setupSpeaker: "doyun",
+                  setupKo: "빵집 사장님께 크루아상 두 개랑 우유 한 병을 직접 주문해 볼까요?",
+                  setupZh: "向麵包坊老闆娘親自點兩個牛角包／可頌和一瓶牛奶看看吧？",
+                  setupEn: "Try ordering two croissants and a bottle of milk directly from the baker!",
+                  promptZh: "使用固有數詞量詞（두 개 / 한 병）與 주세요 禮貌點餐！",
+                  options: [
+                    {
+                      isCorrect: true,
+                      ko: "사장님, 빵 두 개하고 우유 한 병 주세요.",
+                      hintZh: "두 개 ＋ 한 병 ＋ 주세요",
+                      reactionKo: "완벽해요! 발음도 아주 자연스러웠어요.",
+                      reactionZh: "太完美了！發音也非常自然呢。",
+                      reactionEn: "Splendid! Your pronunciation was thoroughly natural."
+                    },
+                    {
+                      isCorrect: false,
+                      ko: "빵 이 개하고 우유 일 병 줘!",
+                      hintZh: "漢字數詞＋半語",
+                      reactionKo: "후후, '두 개, 한 병 주세요'예요. 빵집에서도 고유어 숫자를 써요!",
+                      reactionZh: "呵呵，是「두 개, 한 병 주세요」喔！買麵包也要用固有數詞！",
+                      reactionEn: "Heh, it's '두 개, 한 병 주세요'. Use native Korean numbers with counters!"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          lesson: {
+            title: "Ch. 2 重點｜點餐「주세요」、敬語命令「-(으)십시오」與量詞",
+            vocab: ["라면", "비극", "열한 시 삼십 분", "주세요", "한 잔"],
+            grammar: [
+              {
+                id: "g_juseyo_counters",
+                title: "주세요（請給我）& 固有數詞量詞（한 잔 / 두 개 / 세 병）",
+                zh: "點餐時「名詞＋數量＋주세요」；固有數詞 1–4 接量詞時會變成 한 / 두 / 세 / 네。",
+                en: "Order with 'noun + counter + 주세요'; native numbers 1–4 shorten to 한, 두, 세, 네 before counters.",
+                exampleKo: "아이스 아메리카노 한 잔 주세요. 이쪽에 앉으십시오.",
+                exampleZh: "請給我一杯冰美式咖啡。請這邊就座。",
+                mirror: [
+                  { li: "minjun", text: "물 한 잔 줘!" },
+                  { li: "doyun", text: "물 한 잔 주세요." },
+                  { li: "taehyun", text: "물 한 잔 주십시오." },
+                  { li: "yeonwoo", text: "차 한 잔이다." }
+                ]
+              }
+            ]
+          }
+        },
+
+        /* FT-02 */
+        {
+          id: "FT-02",
+          kind: "freetime",
+          act: 1,
+          chapter: 2,
+          chapterTitle: "打烊後的宵夜、排班與杯麵哲學",
+          bg: "cafe_teum",
+          mood: "normal",
+          yonsei: "연세 한국어 1-1",
+          topik: 1,
+          introZh: "第一天咖啡館打工結束，夜幕降臨。如果今晚你再次選擇同一位夥伴（累積第 2 次約會），將解鎖第一階【破冰心動】專屬親密互動！",
+          introEn: "Your first café shift wraps up at dusk. Choosing the same companion for a 2nd evening unlocks Tier 1 intimacy!",
+          routes: {
+            minjun: {
+              locZh: "屋塔房流理台 · 泡菜炒飯雪恥宵夜",
+              bg: "rooftop_evening",
+              cue: "ft_02_minjun_kimchi_fried_rice.mp4",
+              turns: [
+                {
+                  speaker: "minjun",
+                  preset: "warm",
+                  ko: "짜잔! 아까 라면은 실패했지만, 김치볶음밥은 내 전문이야! [[두 인분]] 만들었어.",
+                  zh: "登登！剛才拉麵雖然失敗了，但泡菜炒飯是我的拿手絕活！我做了兩人份喔。",
+                  en: "Ta-da! Ramyeon was a flop, but kimchi fried rice is my speciality! I made two portions."
+                },
+                {
+                  speaker: "minjun",
+                  preset: "warm",
+                  ko: "우리 지금 같이 [[먹을까]]? 콜라도 두 병 샀어. 어때, 맛있어 보여?",
+                  zh: "我們現在一起吃好嗎？我還買了兩瓶可樂。怎樣，看起來很好吃吧？",
+                  en: "Shall we tuck in now? I bought two bottles of cola too. Looks tasty, eh?"
+                }
+              ],
+              choice: {
+                promptZh: "用自然半語誇讚敏俊，說說剛才打工餓壞了，提議一起開動！",
+                promptEn: "Praise Minjun casually, say you were hungry after working, and suggest eating together.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "와, 진짜 맛있겠다! 아까 카페에서 일해서 배고팠어. 같이 먹자!",
+                    hintZh: "過去式 배고팠어 ＋ 共動 먹자",
+                    reactionKo: "오, 반말 완전 자연스러운데?! 좋아, 내가 쏠게! 다음엔 떡볶이도 만들어 줄게!",
+                    reactionZh: "喔，半語超自然的耶？！好，今晚我請客！下次我也做辣炒年糕給你吃！",
+                    reactionEn: "Whoa, your casual Korean sounds totally natural! Right, it's on me tonight!"
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "와, 맛있었어요! 아까 밥 이 인분 만들어요?",
+                    hintZh: "還沒吃卻用了過去式＋漢字數詞 이 인분",
+                    reactionKo: "에이, 아직 안 먹었는데 벌써 '맛있었어요' 하면 어떡해! 그리고 '두 인분'이야!",
+                    reactionZh: "欸，都還沒吃怎麼就說過去式「很好吃」啦！而且是「두 인분」喔！",
+                    reactionEn: "Oi, you haven't even tasted it yet! And it's '두 인분', not '이 인분'!",
+                    callback: {
+                      id: "cb_02_minjun",
+                      cue: "cb_02_minjun_night_ramen_pot.mp4",
+                      bg: "rooftop_evening",
+                      li: "minjun",
+                      remainingPts: 7,
+                      locationZh: "陽台小瓦斯爐（全新地點 · 深夜起司辛拉麵）",
+                      setupSpeaker: "minjun",
+                      setupKo: "야, 라면 물 끓는다! 계란 몇 개 샀어? 같이 넣을까?",
+                      setupZh: "喂，煮拉麵的水滾了！你剛才買了幾顆蛋？一起放進去好嗎？",
+                      setupEn: "Water's boiling! How many eggs did you buy? Shall we pop them in?",
+                      promptZh: "正確使用過去式 샀어 與固有數詞量詞 두 개 回覆敏俊！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "아까 계란 두 개 샀어! 같이 넣을까?",
+                          hintZh: "두 개 ＋ 샀어 ＋ -(으)ㄹ까?",
+                          reactionKo: "오예, 완벽해! 오늘 야식은 진짜 성공이다!",
+                          reactionZh: "耶，太完美了！今晚宵夜絕對大成功！",
+                          reactionEn: "Brilliant! Tonight's midnight feast is a triumph!"
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "계란 이 개 사요!",
+                          hintZh: "誤用漢字數詞與現在式",
+                          reactionKo: "야, 또 '이 개'! '두 개 샀어'야!",
+                          reactionZh: "喂，又說「이 개」！是「두 개 샀어」啦！",
+                          reactionEn: "Not '이 개' again! It's '두 개 샀어'!"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-02 重點｜過去式「-았/었-」與提議「-(으)ㄹ까(요)?」",
+                vocab: ["두 인분", "먹을까", "라면"],
+                grammar: [
+                  {
+                    id: "g_past_lkka",
+                    title: "過去式 -았/었- & 詢問提議 -(으)ㄹ까요?",
+                    zh: "表示已發生的動作或狀態用 -았/었-（배고팠어 剛才很餓）；向對方提議「一起……好嗎？」用 -(으)ㄹ까(요)?。",
+                    en: "Past tense uses -았/었-; suggest an activity together with -(으)ㄹ까요? / -(으)ㄹ까?.",
+                    exampleKo: "아까 일해서 배고팠어. 같이 먹을까?",
+                    exampleZh: "剛才工作餓壞了，我們一起吃好嗎？",
+                    mirror: [
+                      { li: "minjun", text: "같이 먹을까?" },
+                      { li: "doyun", text: "같이 먹을까요?" },
+                      { li: "taehyun", text: "함께 식사하시겠습니까?" },
+                      { li: "yeonwoo", text: "함께 먹겠는가?" }
+                    ]
+                  }
+                ]
+              }
+            },
+
+            doyun: {
+              locZh: "1F 縫隙咖啡館吧檯 · 瑪德蓮與點餐練習",
+              bg: "cafe_teum",
+              cue: "ft_02_doyun_menu_practice.mp4",
+              turns: [
+                {
+                  speaker: "doyun",
+                  preset: "warm",
+                  ko: "오늘 첫 출근 수고 많았어요. [[아홉 시]]까지 일해서 많이 피곤했어요? 자, 따뜻한 라떼 [[한 잔]] 드세요.",
+                  zh: "今天第一天上班辛苦了。工作到九點很累吧？來，請喝一杯熱拿鐵。",
+                  en: "Well done on your first shift. Must be tired working till nine? Here, have a warm latte."
+                },
+                {
+                  speaker: "doyun",
+                  preset: "warm",
+                  ko: "아까 손님한테 설명할 때 조금 헷갈렸어요. 지금 여기에서 뭐 하고 있어요?",
+                  zh: "剛才跟客人說明時好像有點搞混。現在你在這兒做什麼呢？",
+                  en: "You seemed slightly muddled earlier. Tell me, what are you doing here right now?"
+                }
+              ],
+              choice: {
+                promptZh: "告訴道允你正在咖啡館裡喝咖啡，並禮貌再要一塊瑪德蓮（小心 에 vs 에서 陷阱 T02！）。",
+                promptEn: "Tell Doyun you are drinking coffee in the café and politely ask for one more madeleine.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "카페에서 커피를 마셔요. 도윤 형, 빵 한 개 더 주세요.",
+                    hintZh: "動作場所 카페에서 ＋ 量詞 한 개",
+                    reactionKo: "완벽해요! 여기, 제일 노릇하게 구워진 걸로 골라 줄게요.",
+                    reactionZh: "太完美了！給，我挑了一塊烤得最金黃的給你。",
+                    reactionEn: "Flawless! Here, I've picked the most golden-baked one for you."
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "카페에 커피를 마셔요. 빵 일 개 주세요.",
+                    hintZh: "陷阱 T02：誤用 에 與 일 개",
+                    reactionKo: "후후, 카페에 들어가서, 카페에서 마시는 거예요. 그리고 빵은 '한 개'예요.",
+                    reactionZh: "呵呵，先走進咖啡館，再在咖啡館裡喝喔！而且麵包是「한 개」。",
+                    reactionEn: "Heh, you enter the café (에) and drink in the café (에서). And it's '한 개'!",
+                    callback: {
+                      id: "cb_02_doyun",
+                      cue: "cb_02_doyun_alley_tteokbokki.mp4",
+                      bg: "huam_market",
+                      li: "doyun",
+                      remainingPts: 7,
+                      locationZh: "巷口小吃攤 분식집（全新地點 · 炒年糕與魚糕）",
+                      setupSpeaker: "doyun",
+                      setupKo: "우와, 여기 분식집 떡볶이 냄새 진짜 좋네요! 여기서 뭐 먹고 싶어요?",
+                      setupZh: "哇，這間小吃攤的炒年糕好香！你在這裡想吃什麼？",
+                      setupEn: "Oh, the tteokbokki at this snack stall smells lovely! What shall we have here?",
+                      promptZh: "用正確的 에서 與固有數詞量詞 두 개 點餐吧！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "분식집에서 떡볶이를 먹어요. 어묵 두 개 주세요.",
+                          hintZh: "분식집에서 ＋ 두 개 주세요",
+                          reactionKo: "아주 완벽해요! 따뜻한 어묵 국물도 같이 마셔요.",
+                          reactionZh: "非常完美！熱騰騰的魚糕湯也一起喝喔。",
+                          reactionEn: "Spotless! Have some warm broth with it too."
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "분식집에 떡볶이를 먹어요. 어묵 이 개 주세요.",
+                          hintZh: "再次誤用 에 與 이 개",
+                          reactionKo: "먹는 장소는 '분식집에서', 개수는 '두 개'예요!",
+                          reactionZh: "吃東西的場所是「분식집에서」，個數是「두 개」喔！",
+                          reactionEn: "Eating location takes 에서, and two pieces is 두 개!"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-02 重點｜報時固有數詞與 T02「에서」動作場所",
+                vocab: ["아홉 시", "한 잔", "주세요"],
+                grammar: [
+                  {
+                    id: "g_t02_eseo",
+                    title: "高頻陷阱 T02：카페에 (X) → 카페에서 커피를 마셔요 (O)",
+                    zh: "凡動作動詞（喝、吃、看、學）發生的場所一律使用 에서，不可與靜態的 에 混淆。",
+                    en: "Always pair action verbs (drink, eat, study) with 에서 rather than 에.",
+                    exampleKo: "카페에 들어가서, 카페에서 커피를 마셔요.",
+                    exampleZh: "走進咖啡館，然後在咖啡館裡喝咖啡。",
+                    mirror: [
+                      { li: "minjun", text: "분식집에서 떡볶이 먹어." },
+                      { li: "doyun", text: "카페에서 커피를 마셔요." },
+                      { li: "taehyun", text: "사무실에서 서류를 봅니다." },
+                      { li: "yeonwoo", text: "서고에서 차를 마신다." }
+                    ]
+                  }
+                ]
+              }
+            },
+
+            taehyun: {
+              locZh: "1F 靠窗座位 · 排班與報時核對",
+              bg: "cafe_teum",
+              cue: "ft_02_taehyun_schedule_review.mp4",
+              turns: [
+                {
+                  speaker: "taehyun",
+                  preset: "idle",
+                  ko: "오전 열 시부터 오후 네 시 삼십 분까지 근무하셨습니다. 무리하지 마십시오.",
+                  zh: "您從上午十點工作到下午四點三十分。請不要過度勉強。",
+                  en: "You worked from ten o'clock until half past four. Please do not overexert yourself."
+                },
+                {
+                  speaker: "taehyun",
+                  preset: "idle",
+                  ko: "내일 아침에는 몇 시에 일어나십니까? 정확한 일정을 말씀해 주십시오.",
+                  zh: "請問您明天早上幾點起床？請告知我確切的行程。",
+                  en: "What time do you rise tomorrow morning? Please state your exact schedule."
+                }
+              ],
+              choice: {
+                promptZh: "用正確的韓語報時法（8:30＝固有數詞「時」＋漢字數詞「分」）與正式敬語回覆姜泰賢！",
+                promptEn: "Tell Taehyun formally that you wake up at 8:30 and ask him to check the timetable.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "내일 여덟 시 삼십 분에 일어납니다. 대표님, 이 시간표를 확인해 주십시오.",
+                    hintZh: "여덟 시（固有）＋ 삼십 분（漢字）＋ 주십시오",
+                    reactionKo: "여덟 시 삼십 분… 아주 바람직합니다. 내일 아침 난방은 일곱 시에 켜 두겠습니다.",
+                    reactionZh: "八點三十分……非常值得嘉許。明天早上七點我會先替您打開暖氣。",
+                    reactionEn: "Half past eight... most commendable. I shall switch on the heating at seven."
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "내일 팔 시 서른 분에 일어나요. 이거 봐 주세요.",
+                    hintZh: "小時與分鐘的數字系統顛倒了",
+                    reactionKo: "잠시만요. 시간은 '여덟 시', 분은 '삼십 분'입니다. 숫자가 완전히 거꾸로 되었습니다.",
+                    reactionZh: "請稍等。小時是「여덟 시」，分鐘是「삼십 분」，您的數字完全顛倒了！",
+                    reactionEn: "One moment. Hours use native Korean (여덟 시) and minutes Sino-Korean (삼십 분).",
+                    callback: {
+                      id: "cb_02_taehyun",
+                      cue: "cb_02_taehyun_lobby_clock.mp4",
+                      bg: "rooftop_evening",
+                      li: "taehyun",
+                      remainingPts: 7,
+                      locationZh: "一樓大廳掛鐘下（全新地點 · 傍晚巧遇）",
+                      setupSpeaker: "taehyun",
+                      setupKo: "지금 로비 시계가 몇 시를 가리키고 있습니까?",
+                      setupZh: "請問現在大廳的掛鐘指著幾點幾分？",
+                      setupEn: "What time does the lobby clock read right now?",
+                      promptZh: "看著指向 7:20 的掛鐘，正確報時並請姜代表先上樓！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "지금 일곱 시 이십 분입니다. 대표님, 먼저 올라가십시오.",
+                          hintZh: "일곱 시 이십 분 ＋ 올라가십시오",
+                          reactionKo: "정확합니다. 이제 시간 표현은 완벽하시군요.",
+                          reactionZh: "完全正確，現在報時已經無懈可擊了。",
+                          reactionEn: "Precisely right. Your time expressions are spotless."
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "칠 시 스무 분이에요.",
+                          hintZh: "再次顛倒數字系統",
+                          reactionKo: "'일곱 시 이십 분'입니다. 천천히 다시 익히십시오.",
+                          reactionZh: "是「일곱 시 이십 분」，請慢慢再記熟一次。",
+                          reactionEn: "It is '일곱 시 이십 분'. Take your time reviewing it."
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-02 重點｜韓語時間讀法（固有數詞「時」＋漢字數詞「分」）",
+                vocab: ["열한 시 삼십 분", "아홉 시"],
+                grammar: [
+                  {
+                    id: "g_time_numbers",
+                    title: "報時黃金法則：固有數詞 + 시 / 漢字數詞 + 분",
+                    zh: "小時（1–12）永遠用固有數詞（한/두/세/네/다섯/여섯/일곱/여덟/아홉/열/열한/열두）；分鐘永遠用漢字數詞（십/이십/삼십）。",
+                    en: "Hours always take native Korean numbers; minutes always take Sino-Korean numbers.",
+                    exampleKo: "내일 여덟 시 삼십 분에 일어납니다.",
+                    exampleZh: "明天八點三十分起床。",
+                    mirror: [
+                      { li: "minjun", text: "일곱 시 반에 일어나." },
+                      { li: "doyun", text: "아홉 시에 문을 열어요." },
+                      { li: "taehyun", text: "여덟 시 삼십 분입니다." },
+                      { li: "yeonwoo", text: "밤 열 시다." }
+                    ]
+                  }
+                ]
+              }
+            },
+
+            yeonwoo: {
+              locZh: "閣樓百年書庫 · 綠茶與杯麵哲學",
+              bg: "attic_library",
+              cue: "ft_02_yeonwoo_cupnoodle_debate.mp4",
+              turns: [
+                {
+                  speaker: "yeonwoo",
+                  preset: "idle",
+                  ko: "밤 열 시다. 나는 녹차를 마셨다. 그러나 저 컵라면은 아직도 수수께끼다.",
+                  zh: "晚上十點了。我喝了綠茶。然而那碗杯麵至今仍是未解之謎。",
+                  en: "Ten o'clock at night. I drank green tea. Yet that cup noodle remains a riddle."
+                },
+                {
+                  speaker: "yeonwoo",
+                  preset: "idle",
+                  ko: "뜨거운 물과 삼 분으로 음식을 만든다. [[라면]]은 [[비극]]이다. 너도 그렇게 생각하는가?",
+                  zh: "僅用熱水與三分鐘便造出食物。泡麵是悲劇。你也這麼認為嗎？",
+                  en: "Boiling water and three minutes to manufacture a meal. Ramyeon is a tragedy. Do you not agree?"
+                }
+              ],
+              choice: {
+                promptZh: "忍住笑意禮貌回覆延宇：你剛才已經吃了晚餐，現在只想喝一杯熱綠茶！",
+                promptEn: "Politely tell Yeonwoo you already ate dinner and would love one cup of warm green tea.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "아까 저녁을 먹었어요. 지금은 따뜻한 녹차 한 잔 주세요.",
+                    hintZh: "過去式 먹었어요 ＋ 한 잔 주세요",
+                    reactionKo: "…옳은 선택이다. 자, 받거라. 차는 식기 전에 마시는 법이다.",
+                    reactionZh: "……明智的選擇。拿去吧。茶就該趁熱喝。（他順手把杯麵悄悄推到了桌子最角落。）",
+                    reactionEn: "...A wise choice. Take it. Tea ought to be drunk whilst warm."
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "지금 녹차 일 잔 마셨어요.",
+                    hintZh: "還沒喝就說過去式＋漢字數詞 일 잔",
+                    reactionKo: "아직 찻잔에 입도 대지 않았는데 벌써 마셨다니. 시간을 앞서가는구나. '한 잔'이다.",
+                    reactionZh: "茶杯都還沒沾唇，卻說已經喝完了。你倒是走在時間前頭呢。是「한 잔」。",
+                    reactionEn: "The cup has yet to touch your lips, yet you claim it drunk. Ahead of time, are we? It is '한 잔'.",
+                    callback: {
+                      id: "cb_02_yeonwoo",
+                      cue: "cb_02_yeonwoo_teacup_tray.mp4",
+                      bg: "attic_library",
+                      li: "yeonwoo",
+                      remainingPts: 7,
+                      locationZh: "閣樓茶點托盤（全新地點 · 午後點心）",
+                      setupSpeaker: "yeonwoo",
+                      setupKo: "아래층에서 무언가 사 온 모양이구나. 찻잔은 몇 개 준비했는가?",
+                      setupZh: "看來你從樓下買了點東西上來。茶杯準備了幾杯？",
+                      setupEn: "It appears you brought treats from downstairs. How many cups of tea have you prepared?",
+                      promptZh: "使用過去式 샀어요 與固有數詞 두 잔 回覆白延宇！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "아까 카페에서 과자를 샀어요. 차 두 잔 여기 있어요.",
+                          hintZh: "샀어요 ＋ 두 잔",
+                          reactionKo: "…정확하구나. 마침 차가 잘 우러났다. 앉거라.",
+                          reactionZh: "……頗為精準。茶正好泡開了，坐吧。",
+                          reactionEn: "...Most accurate. The tea has steeped nicely. Sit."
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "과자를 사요. 차 이 잔 있어요.",
+                          hintZh: "誤用現在式與 이 잔",
+                          reactionKo: "이미 사 왔으니 '샀어요', 그리고 '두 잔'이다.",
+                          reactionZh: "既已買來當說「샀어요」，且是「두 잔」。",
+                          reactionEn: "Already bought takes 샀어요, and two cups is 두 잔."
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-02 重點｜過去式「-았/었-」與杯量詞「한 잔 / 두 잔」",
+                vocab: ["라면", "비극", "한 잔"],
+                grammar: [
+                  {
+                    id: "g_past_jan",
+                    title: "過去式 -았/었어요 & 飲料量詞 잔",
+                    zh: "已經完成的事用 -았/었어요（먹었어요／샀어요）；杯裝飲料一律搭配固有數詞＋잔。",
+                    en: "Use -았/었어요 for completed actions, and native Korean numbers with 잔 for cups/glasses.",
+                    exampleKo: "아까 저녁을 먹었어요. 따뜻한 녹차 한 잔 주세요.",
+                    exampleZh: "剛才吃了晚餐，現在請給我一杯熱綠茶。",
+                    mirror: [
+                      { li: "minjun", text: "아까 밥 먹었어." },
+                      { li: "doyun", text: "아까 저녁을 먹었어요." },
+                      { li: "taehyun", text: "식사를 마쳤습니다." },
+                      { li: "yeonwoo", text: "나는 녹차를 마셨다." }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+
+        /* B03 + FB-M1 */
+        {
+          id: "B03",
+          kind: "beat",
+          act: 1,
+          chapter: 3,
+          chapterTitle: "厚岩洞採買與巷口擦肩",
+          bg: "huam_market",
+          mood: "normal",
+          yonsei: "연세 한국어 1-2 第 6–7 課",
+          topik: 1,
+          cultureNote: "韓國傳統市場保有熱情的「덤（加碼贈送）」文化，親切地說「조금 깎아 주세요（算便宜一點）」往往能換來老闆多塞一兩顆水果！",
+          summary: "你與河敏俊搭巴士、轉地鐵替道允送咖啡豆，順道在厚岩傳統市場學買水果殺價。回程在巷口超商外，敏俊一把拉住你閃避機車——指尖擦過他磨損的銀色鑰匙圈與手腕舊疤，腦海驟然浮現一道失真的模糊低語……",
+          turns: [
+            {
+              speaker: "minjun",
+              preset: "warm",
+              cue: "act1_b03_minjun_market_stroll.mp4",
+              ko: "야, 우리 [[시장]]에 과일 사러 가자! 집에서 시장까지 [[버스]]로 십 분밖에 안 걸려. 길도 [[가까워]]!",
+              zh: "喂，我們去街市／市場買水果吧！從家裡搭巴士只要十分鐘，路也很近喔！",
+              en: "Hey, let's head to the market to buy fruit! It's only ten minutes by bus and super close!"
+            },
+            {
+              speaker: "doyun",
+              preset: "warm",
+              cue: "act1_b03_doyun_bean_delivery.mp4",
+              ko: "고마워요. 숙대입구역에서 [[지하철]]로 두 정거장 가면 돼요. 무거우니까 천천히 [[걸어요]].",
+              zh: "謝謝你們。從淑大入口站搭地鐵兩站就到了。袋子很重，慢慢走喔。",
+              en: "Thank you both. Take the underground two stops from Sookmyung Univ. Station. It's heavy, so walk slowly."
+            },
+            {
+              speaker: "minjun",
+              preset: "warm",
+              cue: "act1_b03_minjun_apple_bargain.mp4",
+              ko: "어, 저기 사과 진짜 맛있다! 우리가 오후 [[두 시]]까지 돌아가야 하니까 네가 직접 골라서 말해 봐!",
+              zh: "喔，那邊的蘋果超好吃！我們下午兩點前得回去，你直接挑好開口買看看！",
+              en: "Ooh, those apples look lovely! We must be back by two o'clock, so go on and order them yourself!"
+            }
+          ],
+          choice: {
+            promptZh: "市場老闆娘正笑咪咪遞來膠袋！別把「兩點鐘」和「三個蘋果」的數字系統搞混（高頻陷阱 T03），順便親切殺價吧！",
+            promptEn: "Buy 3 apples and mention you're heading back at 2 o'clock—watch out for native vs Sino-Korean numbers!",
+            options: [
+              {
+                id: "pass",
+                isCorrect: true,
+                ko: "아줌마, 두 시에 갈 거예요. 사과 세 개 주세요! 조금 깎아 주세요.",
+                hintZh: "固有數詞 두 시 ＋ 세 개 ＋ 殺價 깎아 주세요",
+                reactionSpeaker: "minjun",
+                reactionPreset: "warm",
+                reactionKo: "우와! 아줌마가 하나 더 덤으로 주셨어! 너 진짜 시장 체질이다!",
+                reactionZh: "哇！阿姨直接多送了一顆蘋果耶！你簡直是逛街市／市場天才！",
+                reactionEn: "Whoa! The stallholder threw in an extra apple for free! You're a natural!"
+              },
+              {
+                id: "mistake",
+                isCorrect: false,
+                ko: "아줌마, 이 시에 사과 삼 개 주세요.",
+                hintZh: "陷阱 T03：把小時與個數誤用成漢字數詞",
+                reactionSpeaker: "minjun",
+                reactionPreset: "shock",
+                reactionKo: "이 시?! 야, 새벽 두 시에 사과를 세 개나 먹는다고?! '두 시, 세 개'야!",
+                reactionZh: "兩(漢字)點？！喂，你是打算凌晨兩點吃三顆蘋果嗎？！應該說「두 시, 세 개」啦！（敏俊嚇得把鬧鐘撥到凌晨兩點，阿姨笑彎了腰。）",
+                reactionEn: "Two AM?! Eating three apples at two in the morning?! It's '두 시, 세 개'!",
+                callback: {
+                  id: "cb_main_03",
+                  cue: "cb_main_03_rooftop_dinner_drinks.mp4",
+                  bg: "rooftop_evening",
+                  li: "minjun",
+                  remainingPts: 0,
+                  locationZh: "屋頂晚餐前夕超商（全新地點 · 買飲料約時間）",
+                  setupSpeaker: "minjun",
+                  setupKo: "야, 저녁 여섯 시에 다 같이 밥 먹기로 했지? 음료수 세 병 네가 계산해 봐!",
+                  setupZh: "喂，我們約好傍晚六點一起吃飯對吧？三瓶飲料換你開口買看看！",
+                  setupEn: "We're having dinner at six, right? Try asking for three bottles of drinks!",
+                  promptZh: "使用固有數詞報出「六點鐘（여섯 시）」與「三瓶（세 병）」！",
+                  options: [
+                    {
+                      isCorrect: true,
+                      ko: "여섯 시에 음료수 세 병 주세요.",
+                      hintZh: "여섯 시 ＋ 세 병 주세요",
+                      reactionKo: "완전 완벽해! 이제 숫자 헷갈릴 일 없겠다!",
+                      reactionZh: "完全正確！這下再也不會搞混數字了！",
+                      reactionEn: "Absolutely spot on! You've cracked Korean numbers!"
+                    },
+                    {
+                      isCorrect: false,
+                      ko: "육 시에 음료수 삼 병 주세요.",
+                      hintZh: "再次誤用漢字數詞",
+                      reactionKo: "아이고, 또 육 시 삼 병! '여섯 시 세 병'으로 꼭 기억해!",
+                      reactionZh: "哎呀，又說陸點參瓶啦！記得是「여섯 시 세 병」！",
+                      reactionEn: "Oh dear, Sino-Korean again! Remember it's '여섯 시 세 병'!"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          flashback: {
+            id: "FB-M1",
+            li: "minjun",
+            triggerZh: "回程行經巷口超商外，一輛外送電單車／機車驟然從轉角竄出。河敏俊本能將你一把拉進懷裡——連帽毛衣袖口滑落，你指尖觸及一枚磨損的銀色識別牌鑰匙圈與左手腕內側的淡白灼傷舊疤。午後街聲忽然抽空，世界褪成灰白柔焦……",
+            triggerEn: "Outside the alley convenience shop, Minjun yanks you clear of a swerving scooter. Your fingers brush a worn silver tag keychain and a faint burn scar inside his left wrist. Street noise drains away into monochrome...",
+            ko: "「…절대 혼자 두지… 약속했잖아…」",
+            zh: "「……絕對不丟下你……說好了吧……」",
+            en: "\"...Never leave you alone... we promised, didn't we...\"",
+            snapbackZh: "下一秒機車喇叭聲把你拉回現實。敏俊慌忙將鑰匙圈塞回口袋，故作沒事地揉了揉你的頭：「야, 조심해서 걸어! 놀랐지? 삼각김밥 사 줄게!」"
+          },
+          lesson: {
+            title: "Ch. 3 重點｜購物殺價、交通「-(으)로」與不規則變化",
+            vocab: ["시장", "버스", "지하철", "가까워", "걸어요", "두 시"],
+            grammar: [
+              {
+                id: "g_transport_irregular",
+                title: "交通 -(으)로（搭……）& ㅂ/ㄷ 不規則變化（가까워 / 걸어요）",
+                zh: "交通工具後接 -(으)로（버스로／지하철로）；가깝다（近）遇母音變 가까워，걷다（走）遇母音變 걸어요。",
+                en: "Attach -(으)로 to transport modes; ㅂ/ㄷ irregulars shift before vowels (가깝다→가까워, 걷다→걸어요).",
+                exampleKo: "집에서 시장까지 버스로 십 분 걸려요. 천천히 걸어요.",
+                exampleZh: "從家到市場搭巴士要十分鐘。慢慢走喔。",
+                mirror: [
+                  { li: "minjun", text: "길도 가까워, 천천히 걸어!" },
+                  { li: "doyun", text: "가까우니까 천천히 걸어요." },
+                  { li: "taehyun", text: "천천히 걸으십시오." },
+                  { li: "yeonwoo", text: "길은 가깝다. 천천히 걷는다." }
+                ]
+              }
+            ]
+          }
+        },
+
+        /* Ch. 4 FT-03 (Act 1 Finale of Prototype) */
+        {
+          id: "FT-03",
+          kind: "freetime",
+          act: 1,
+          chapter: 4,
+          chapterTitle: "梅雨前夕的電話與避雨之約",
+          bg: "monsoon_night",
+          mood: "normal",
+          rain: true,
+          yonsei: "연세 한국어 1-2 第 8–10 課",
+          topik: 1,
+          introZh: "首爾今年第一場梅雨（장마）驟降，屋頂滴答作響。道允與延宇在雨聲裡輕聲說道：「同在屋簷下的夜晚終究有限，每一個選擇並肩度過的夜晚，都會在心底留下深深印記。」——第一幕最後一個雨夜，你想走向誰？",
+          introEn: "Seoul's first monsoon rain pours over Huam-dong. Doyun and Yeonwoo softly note that evenings beneath this roof are precious and finite. On Act 1's final rainy night, who will you choose?",
+          routes: {
+            minjun: {
+              locZh: "屋塔房客廳 · 塑膠盆接漏水夜談",
+              bg: "monsoon_night",
+              cue: "ft_03_minjun_leak_basins.mp4",
+              turns: [
+                {
+                  speaker: "minjun",
+                  preset: "warm",
+                  ko: "우와, [[비]]가 진짜 많이 와! [[날씨]]가 이래서 오늘은 밖에 못 나가겠다.",
+                  zh: "哇，雨真的下超大！天氣變成這樣，今天沒辦法出門了。",
+                  en: "Whoa, it's properly bucketing down! No going out in weather like this."
+                },
+                {
+                  speaker: "minjun",
+                  preset: "warm",
+                  ko: "이번 [[휴일]]에 비가 안 오면 한강에 가고 싶어! 너는 주말에 뭐 할 거야?",
+                  zh: "如果這個假日沒下雨，我想去漢江！你週末打算做什麼？",
+                  en: "If it doesn't rain on the holiday, I want to visit the Han River! What are you planning?"
+                }
+              ],
+              choice: {
+                promptZh: "用自然半語告訴敏俊：因為下大雨出不去，但假日放晴的話想和他一起去南山散步！",
+                promptEn: "Reply casually: it's pouring today, but if the holiday is sunny, you want to walk up Namsan together.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "비가 많이 와서 못 나가지만, 휴일에 맑으면 같이 남산에 가고 싶어!",
+                    hintZh: "原因 -아서 ＋ 轉折 -지만 ＋ 假設 -(으)면 ＋ -고 싶어",
+                    reactionKo: "오, 약속한 거다?! 비 그치면 바로 김밥 싸서 출발하자! 너랑 가면 무조건 재미있지!",
+                    reactionZh: "喔，說好了喔？！雨一停我們就包飯捲出發！跟你去絕對超好玩！",
+                    reactionEn: "Oi, that's a promise! The moment it clears, we'll pack kimbap and head straight out!"
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "비가 오니까 가고 싶었어, 맑아서 갈 거야.",
+                    hintZh: "假設條件誤用成原因 -아서",
+                    reactionKo: "잠깐, 맑으면 갈 거라는 거지? 조건은 '맑으면'이야! 일단 수건으로 머리부터 닦아!",
+                    reactionZh: "等一下，你是說「如果放晴」才去吧？假設條件要用「맑으면」啦！",
+                    reactionEn: "Hold on—for 'if it's sunny', use '맑으면'! Here, dry your hair first.",
+                    callback: {
+                      id: "cb_03_minjun",
+                      cue: "cb_03_minjun_sunny_balcony.mp4",
+                      bg: "rooftop_morning",
+                      li: "minjun",
+                      remainingPts: 7,
+                      locationZh: "放晴後的屋頂曬被場（全新地點 · 陽光棉被）",
+                      setupSpeaker: "minjun",
+                      setupKo: "우와, 드디어 해 떴다! 오늘 저녁에도 맑으면 뭐 하고 싶어?",
+                      setupZh: "哇，終於放晴了！如果今晚也晴朗，你想做什麼？",
+                      setupEn: "Brilliant, the sun's finally out! If it stays clear tonight, what do you fancy doing?",
+                      promptZh: "使用假設條件 맑으면 與願望 -고 싶어 回覆敏俊！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "오늘 날씨가 맑으면 저녁에 같이 산책하고 싶어.",
+                          hintZh: "맑으면 ＋ 산책하고 싶어",
+                          reactionKo: "좋아! 저녁 먹고 바로 산책 나가자!",
+                          reactionZh: "好耶！吃飽晚飯就出發去散步！",
+                          reactionEn: "Lovely! Let's head out for a stroll right after supper!"
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "날씨가 맑아서 산책했어.",
+                          hintZh: "未表假設與願望",
+                          reactionKo: "조건은 '맑으면', 하고 싶을 땐 '산책하고 싶어'야!",
+                          reactionZh: "條件是「맑으면」，想做某事是「산책하고 싶어」喔！",
+                          reactionEn: "Use 맑으면 for 'if sunny' and -고 싶어 for 'want to'!"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-03 重點｜假設「-(으)면」、轉折「-지만」與願望「-고 싶다」",
+                vocab: ["비", "날씨", "휴일"],
+                grammar: [
+                  {
+                    id: "g_myeon_jiman",
+                    title: "-(으)면（如果……）& -지만（雖然……但是……）",
+                    zh: "表示條件假設用 -(으)면（맑으면 如果放晴）；前後轉折用 -지만；表達願望用 -고 싶다。",
+                    en: "Use -(으)면 for 'if', -지만 for 'but/although', and -고 싶다 for 'want to'.",
+                    exampleKo: "비가 많이 오지만, 휴일에 맑으면 같이 남산에 가고 싶어!",
+                    exampleZh: "雖然雨下很大，但如果假日放晴，想一起去南山！",
+                    mirror: [
+                      { li: "minjun", text: "맑으면 같이 가고 싶어." },
+                      { li: "doyun", text: "맑으면 같이 가고 싶어요." },
+                      { li: "taehyun", text: "맑으면 함께 가고 싶습니다." },
+                      { li: "yeonwoo", text: "비가 그치면 하늘이 열린다." }
+                    ]
+                  }
+                ]
+              }
+            },
+
+            doyun: {
+              locZh: "1F 縫隙咖啡館落地窗 · 雨夜熱薑奶",
+              bg: "cafe_teum",
+              cue: "ft_03_doyun_rainy_window.mp4",
+              turns: [
+                {
+                  speaker: "doyun",
+                  preset: "warm",
+                  ko: "갑자기 [[장마]]가 와서 옷이 다 젖었네요. 밖은 춥지만 여기는 따뜻해요.",
+                  zh: "梅雨突然來了，衣服都淋濕了呢。外面雖然冷，但這裡很溫暖喔。",
+                  en: "The monsoon caught you in a downpour. It's chilly outside, but cosy in here."
+                },
+                {
+                  speaker: "doyun",
+                  preset: "warm",
+                  ko: "내일도 비가 오니까 우산을 꼭 챙기세요. 지금 따뜻한 생강차 마시고 싶어요?",
+                  zh: "明天也會下雨，所以務必記得帶傘喔。現在想喝杯熱薑茶嗎？",
+                  en: "It'll rain tomorrow too, so do bring an umbrella. Fancy a warm ginger tea right now?"
+                }
+              ],
+              choice: {
+                promptZh: "用溫柔敬語回應道允：外面雖冷，因為能和他聊天所以很溫暖，還想學泡生薑茶！",
+                promptEn: "Tell Doyun warmly that despite the cold outside, chatting with him makes it cosy, and you'd love to learn his ginger tea recipe.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "밖은 춥지만 도윤 형하고 이야기하니까 따뜻해요. 저도 생강차를 만들고 싶어요.",
+                    hintZh: "-지만 ＋ -(으)니까 ＋ -고 싶어요",
+                    reactionKo: "그렇게 말해 줘서 고마워요. 비 오는 밤에 같이 앉아 있으니까 마음이 놓여요.",
+                    reactionZh: "謝謝你這麼說。下雨的夜晚能這樣一起坐著，我安心多了。",
+                    reactionEn: "Thank you for saying that. Sitting here together on a rainy evening puts my mind at ease."
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "밖은 춥고 도윤 형하고 이야기해서 추워요.",
+                    hintZh: "前後語意沒轉折反而說更冷了",
+                    reactionKo: "어머, 나랑 이야기해서 더 추워졌어요? '춥지만 따뜻해요'라고 반대로 이어 보세요.",
+                    reactionZh: "哎呀，跟我聊天反而更冷了嗎？試著用「춥지만 따뜻해요」做轉折吧。",
+                    reactionEn: "Oh dear, did my company make it chillier? Try contrasting with '춥지만 따뜻해요'.",
+                    callback: {
+                      id: "cb_03_doyun",
+                      cue: "cb_03_doyun_rainy_umbrella_stand.mp4",
+                      bg: "cafe_teum",
+                      li: "doyun",
+                      remainingPts: 7,
+                      locationZh: "咖啡館門口傘架旁（全新地點 · 雨歇初晴）",
+                      setupSpeaker: "doyun",
+                      setupKo: "어, 바람은 좀 불지만 비가 그쳤네요! 이제 뭐 하려고 해요?",
+                      setupZh: "喔，風雖然還有一點，但雨停了呢！現在打算做什麼？",
+                      setupEn: "A bit breezy still, though the rain has stopped! What are you planning to do now?",
+                      promptZh: "用 -지만、-(으)니까 與 -(으)려고 해요 回答道允！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "바람이 불지만 비가 그쳤으니까 이제 산책하려고 해요.",
+                          hintZh: "불지만 ＋ 그쳤으니까 ＋ 산책하려고 해요",
+                          reactionKo: "아주 자연스러워요! 저도 잠깐 같이 걸을까요?",
+                          reactionZh: "非常自然喔！我也陪你走一小段好嗎？",
+                          reactionEn: "Thoroughly natural! Shall I stroll along with you for a bit?"
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "바람이 불고 비가 그쳐서 추워요.",
+                          hintZh: "缺少轉折與打算",
+                          reactionKo: "대조는 '-지만', 계획은 '-(으)려고 해요'로 말해 보세요!",
+                          reactionZh: "轉折用「-지만」，打算做某事用「-(으)려고 해요」喔！",
+                          reactionEn: "Use -지만 for contrast and -(으)려고 해요 for intention!"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-03 重點｜轉折「-지만」、理由「-(으)니까」與意圖「-(으)려고 하다」",
+                vocab: ["장마", "비", "날씨"],
+                grammar: [
+                  {
+                    id: "g_nikka_ryeogo",
+                    title: "-(으)니까（因為……所以）& -(으)려고 하다（打算……）",
+                    zh: "-(으)니까 常用於提出理由並接命令、共動或個人感受；-(으)려고 하다 表示主語的計畫與意圖。",
+                    en: "Use -(으)니까 for reasons (especially with suggestions/requests) and -(으)려고 하다 for plans.",
+                    exampleKo: "비가 많이 오니까 우산을 챙기세요. 이제 산책하려고 해요.",
+                    exampleZh: "因為雨下很大，請記得帶傘。現在打算去散步。",
+                    mirror: [
+                      { li: "minjun", text: "비 오니까 우산 챙겨!" },
+                      { li: "doyun", text: "비 오니까 우산 챙기세요." },
+                      { li: "taehyun", text: "비가 오니까 우산을 쓰십시오." },
+                      { li: "yeonwoo", text: "비가 온다. 우산을 챙겨라." }
+                    ]
+                  }
+                ]
+              }
+            },
+
+            taehyun: {
+              locZh: "一樓大廳門簷 · 電話與長柄黑傘",
+              bg: "monsoon_night",
+              cue: "ft_03_taehyun_lobby_umbrella.mp4",
+              turns: [
+                {
+                  speaker: "taehyun",
+                  preset: "shock",
+                  ko: "[[여보세요]]? 실례지만 왜 우산도 없이 1층에 내려오셨습니까? 지금 바로 올라가려고 합니다.",
+                  zh: "喂？不好意思，您怎麼沒帶傘就下到一樓了？我正準備上樓。",
+                  en: "Hello? Excuse me, why have you come downstairs without an umbrella? I'm heading up now."
+                },
+                {
+                  speaker: "taehyun",
+                  preset: "idle",
+                  ko: "저녁은 [[드셨습니까]]? 비가 많이 오니까 이 우산을 쓰시고 엘리베이터로 이동하십시오.",
+                  zh: "您用過晚餐了嗎？因為雨下得很大，請撐這把傘搭電梯上去吧。",
+                  en: "Have you had supper? It's pouring, so take this umbrella and use the lift."
+                }
+              ],
+              choice: {
+                promptZh: "姜泰賢明明肩頭都被雨打濕卻遞來黑傘。用尊稱動詞 드시다 與 -(으)려고 합니다 得體關心他吧！",
+                promptEn: "Use honorific 드시다 and -(으)려고 합니다 to politely ask if Taehyun has eaten yet.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "실례지만 대표님도 아직 저녁을 안 드셨습니까? 저는 이제 옥탑방에 올라가려고 합니다.",
+                    hintZh: "尊稱動詞 드시다 ＋ -(으)려고 합니다",
+                    reactionKo: "…저까지 챙겨 주시다니 의외군요. 저는 괜찮습니다. 오늘은 따뜻하게 씻고 일찍 주무십시오.",
+                    reactionZh: "……沒想到您還惦記著我。我沒關係。今晚請洗個熱水澡，早點就寢吧。（他迅速轉臉去按電梯鍵。）",
+                    reactionEn: "...Thoughtful of you to ask. I am quite fine. Have a warm shower and turn in early."
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "여보세요, 대표님 밥 먹었어요? 나 갈 거예요.",
+                    hintZh: "面對面誤說 여보세요 且沒用尊稱 드시다",
+                    reactionKo: "앞에 서 있는데 '여보세요'라니요. 그리고 어른께는 '먹다'가 아니라 '드시다'를 쓰십시오.",
+                    reactionZh: "我人就站在您面前還說「喂」嗎？對長輩不說「먹다」，要說「드시다」。",
+                    reactionEn: "I am standing right in front of you—no need for '여보세요'! And use honorific 드시다.",
+                    callback: {
+                      id: "cb_03_taehyun",
+                      cue: "cb_03_taehyun_elevator_umbrella.mp4",
+                      bg: "rooftop_morning",
+                      li: "taehyun",
+                      remainingPts: 7,
+                      locationZh: "別墅電梯內（全新地點 · 歸還曬乾的黑傘）",
+                      setupSpeaker: "taehyun",
+                      setupKo: "우산은 잘 쓰셨습니까? 이제 비가 그쳤더군요.",
+                      setupZh: "傘用得還順手嗎？雨已經停了呢。",
+                      setupEn: "Did the umbrella serve you well? The rain has cleared.",
+                      promptZh: "使用尊稱動詞 주무시다（就寢）與 -(으)려고 합니다 歸還黑傘！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "대표님, 어젯밤 잘 주무셨습니까? 우산을 돌려드리려고 합니다.",
+                          hintZh: "주무셨습니까? ＋ 돌려드리려고 합니다",
+                          reactionKo: "네, 덕분에 잘 잤습니다. 정중한 인사가 참 보기 좋군요.",
+                          reactionZh: "是的，托您的福睡得很好。如此鄭重的問候非常得體。",
+                          reactionEn: "Yes, slept well, thank you. Most courteous."
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "어젯밤 잘 잤어? 우산 줄게!",
+                          hintZh: "再次誤用半語",
+                          reactionKo: "'잘 주무셨습니까? 돌려드리려고 합니다'입니다.",
+                          reactionZh: "請說「잘 주무셨습니까? 돌려드리려고 합니다」。",
+                          reactionEn: "It should be '잘 주무셨습니까? 돌려드리려고 합니다'."
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-03 重點｜電話用語「여보세요」與基礎尊稱動詞",
+                vocab: ["여보세요", "드셨습니까", "장마"],
+                grammar: [
+                  {
+                    id: "g_honorific_verbs",
+                    title: "基礎尊稱動詞：드시다（吃喝）、주무시다（睡覺）、계시다（在）",
+                    zh: "對長輩、屋主或客戶不可直用 먹다/자다/있다，必須替換為專屬尊稱動詞 드시다 / 주무시다 / 계시다。",
+                    en: "Replace plain verbs with honorific equivalents when referring to superiors or elders.",
+                    exampleKo: "대표님도 아직 저녁을 안 드셨습니까? 일찍 주무십시오.",
+                    exampleZh: "代表您也還沒用晚餐嗎？請早點就寢。",
+                    mirror: [
+                      { li: "minjun", text: "밥 먹었어? 잘 자!" },
+                      { li: "doyun", text: "저녁 드셨어요? 잘 자요." },
+                      { li: "taehyun", text: "저녁은 드셨습니까? 편히 주무십시오." },
+                      { li: "yeonwoo", text: "식사는 했는가? 편히 쉬어라." }
+                    ]
+                  }
+                ]
+              }
+            },
+
+            yeonwoo: {
+              locZh: "閣樓天窗屋簷 · 撐傘聽雨",
+              bg: "attic_library",
+              cue: "ft_03_yeonwoo_rainy_eaves.mp4",
+              turns: [
+                {
+                  speaker: "yeonwoo",
+                  preset: "idle",
+                  ko: "[[장마]]가 시작되었다. 비 소리는 맑지만 밤은 길다.",
+                  zh: "梅雨開始了。雨聲雖清澈，長夜卻漫長。",
+                  en: "The monsoon has begun. The rainfall sounds crisp, yet the night stretches long."
+                },
+                {
+                  speaker: "yeonwoo",
+                  preset: "idle",
+                  ko: "비가 그치면 하늘이 열린다. 너는 [[휴일]]에 무엇을 하려고 하는가?",
+                  zh: "雨若停歇，天際便會敞開。假日之時，你打算做些什麼？",
+                  en: "When the rain ceases, the sky opens. What do you intend to do on the holiday?"
+                }
+              ],
+              choice: {
+                promptZh: "禮貌回應延宇：雖然今天下雨，不過等天氣放晴，你打算來幫忙整理閣樓的古書！",
+                promptEn: "Tell Yeonwoo politely: though it rains today, if the weather clears, you intend to help tidy the attic books.",
+                options: [
+                  {
+                    isCorrect: true,
+                    ko: "오늘은 비가 오지만, 날씨가 맑으면 다락방 책을 정리하려고 해요.",
+                    hintZh: "오지만 ＋ 맑으면 ＋ 정리하려고 해요",
+                    reactionKo: "…기특한 마음이구나. 빗물이 스미지 않게 창을 닫아 두겠다. 그날을 기다리지.",
+                    reactionZh: "……倒是份難得的心意。我會關好窗不讓雨水滲入，便靜候那日吧。（他把長傘往你肩頭傾斜了幾分。）",
+                    reactionEn: "...An admirable sentiment. I shall shut the skylight against the rain and await that day."
+                  },
+                  {
+                    isCorrect: false,
+                    ko: "비가 오면 책을 정리하지만, 날씨가 맑아요.",
+                    hintZh: "條件與轉折接反了",
+                    reactionKo: "앞뒤가 맞지 않는다. 맑으면 정리하겠다는 뜻이라면 '비가 오지만, 맑으면 정리하려고 해요'라야 옳다.",
+                    reactionZh: "前後並不相符。若是放晴才整理，應說「비가 오지만, 맑으면 정리하려고 해요」。",
+                    reactionEn: "The logic is inverted. Say '비가 오지만, 맑으면 정리하려고 해요'.",
+                    callback: {
+                      id: "cb_03_yeonwoo",
+                      cue: "cb_03_yeonwoo_eaves_bookshelf.mp4",
+                      bg: "attic_library",
+                      li: "yeonwoo",
+                      remainingPts: 7,
+                      locationZh: "閣樓窗邊晾書籤（全新地點 · 雨後涼風）",
+                      setupSpeaker: "yeonwoo",
+                      setupKo: "비가 멎고 바람이 분다. 창을 열면 무엇을 하려는가?",
+                      setupZh: "雨歇風起。推開窗後你打算做什麼？",
+                      setupEn: "The rain has stilled and a breeze rises. What do you plan once we open the window?",
+                      promptZh: "用 -(으)면 與 -(으)려고 해요 邀請延宇一起開窗喝茶！",
+                      options: [
+                        {
+                          isCorrect: true,
+                          ko: "바람이 시원하면 창문을 열고 같이 차를 마시려고 해요.",
+                          hintZh: "시원하면 ＋ 마시려고 해요",
+                          reactionKo: "…좋다. 네가 부르는 바람이라면 서고에 들여도 좋겠군.",
+                          reactionZh: "……好。若是你引來的清風，放入書庫也無妨。",
+                          reactionEn: "...Very well. A breeze you invite is welcome in the archive."
+                        },
+                        {
+                          isCorrect: false,
+                          ko: "바람이 시원하지만 차를 마셨어요.",
+                          hintZh: "句型與時態不符",
+                          reactionKo: "'시원하면 마시려고 해요'로 다듬어 보거라.",
+                          reactionZh: "試著理順成「시원하면 마시려고 해요」吧。",
+                          reactionEn: "Refine it to '시원하면 마시려고 해요'."
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              lesson: {
+                title: "FT-03 重點｜組合運用「-지만 / -(으)면 / -(으)려고 하다」",
+                vocab: ["장마", "날씨", "휴일"],
+                grammar: [
+                  {
+                    id: "g_combo_act1",
+                    title: "複合短句三連擊：轉折（-지만）＋條件（-(으)면）＋計畫（-(으)려고 하다）",
+                    zh: "把第一幕學到的三個連接詞組合成自然長句，大幅提升日常韓語表達力！",
+                    en: "Combine contrast (-지만), condition (-(으)면), and plan (-(으)려고 하다) into fluent sentences.",
+                    exampleKo: "오늘은 비가 오지만, 날씨가 맑으면 책을 정리하려고 해요.",
+                    exampleZh: "雖然今天下雨，但如果天氣放晴，打算整理書籍。",
+                    mirror: [
+                      { li: "minjun", text: "비 오지만 맑으면 놀러 가려고 해." },
+                      { li: "doyun", text: "비 오지만 맑으면 산책하려고 해요." },
+                      { li: "taehyun", text: "비가 오지만 맑으면 점검하려고 합니다." },
+                      { li: "yeonwoo", text: "비가 그치면 하늘이 열린다." }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ];
+
+      /* =====================================================================
+       * 4. RUNTIME STATE (with localStorage persistence & Spaced Cooldown)
+       * ===================================================================== */
+      const STORAGE_KEY = "rooftop_words_act1_proto_v23";
+
+      function defaultState() {
+        return {
+          started: false,
+          sceneIdx: 0,
+          phase: "dialogue", // dialogue | choice | reaction | flashback | freetime_pick | callback_dialogue | callback_choice | callback_reaction | act1_complete
+          turnIdx: 0,
+          activeLi: null,
+          lastReaction: null,
+          pendingLesson: null,
+          pendingMilestone: null,
+          activeCallback: null,
+          choiceCounter: 0, // Incremented after every completed choice! Used for spaced-repetition cooldown >= 1!
+          affinity: { minjun: 0, doyun: 0, taehyun: 0, yeonwoo: 0 },
+          dateCounts: { minjun: 0, doyun: 0, taehyun: 0, yeonwoo: 0 },
+          unlockedMilestones: {}, // e.g. "minjun_2": true
+          mistakeQueue: [], // { ...cb, earliestTrigger: choiceCounter + 2, retriesLeft: 1 }
+          learnedVocab: [], // glossary keys
+          learnedGrammar: [], // grammar objects
+          bookmarks: {}, // key -> true
+          langMode: "both", // both | zh | en | off
+          speechRate: 1.0,
+          gmMode: false,
+          notebookTab: "vocab"
+        };
+      }
+
+      let state = defaultState();
+      const customAssets = {
+        minjun: null,
+        doyun: null,
+        taehyun: null,
+        yeonwoo: null,
+        bg: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          state = { ...defaultState(), ...parsed };
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      /* =====================================================================
+       * 5. KOREAN TTS & GLOSS RENDERING
+       * ===================================================================== */
+      function stripGloss(text) {
+        return (text || "").replace(/\[\[([^\]]+)\]\]/g, "$1");
+      }
+
+      function speakKorean(text) {
+        if (!("speechSynthesis" in window)) return;
+        const clean = stripGloss(text).replace(/[「」『』]/g, "");
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = "ko-KR";
+        utter.rate = state.speechRate;
+        const voices = window.speechSynthesis.getVoices();
+        const koVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ko"));
+        if (koVoice) utter.voice = koVoice;
+        window.speechSynthesis.speak(utter);
+      }
+
+      function renderGlossHtml(text) {
+        return text.replace(/\[\[([^\]]+)\]\]/g, (_, word) => {
+          const safe = word.replace(/"/g, "&quot;");
+          return `<span class="gloss-word" data-gloss="${safe}">${word}</span>`;
+        });
+      }
+
+      function collectGlossFromText(text) {
+        const rx = /\[\[([^\]]+)\]\]/g;
+        let m;
+        while ((m = rx.exec(text || "")) !== null) {
+          addLearnedVocab(m[1]);
+        }
+      }
+
+      function addLearnedVocab(word) {
+        if (GLOSSARY[word] && !state.learnedVocab.includes(word)) {
+          state.learnedVocab.push(word);
+        }
+      }
+
+      function addLearnedLesson(lesson) {
+        if (!lesson) return;
+        (lesson.vocab || []).forEach(addLearnedVocab);
+        (lesson.grammar || []).forEach((g) => {
+          if (!state.learnedGrammar.some((x) => x.id === g.id)) {
+            state.learnedGrammar.push(g);
+          }
+        });
+        updateNotebookBadge();
+      }
+
+      /* =====================================================================
+       * 6. STYLIZED VECTOR PORTRAIT GENERATOR (Clean stand-in until user drops Gemini art)
+       * ===================================================================== */
+      function buildStylizedBustSvg(char) {
+        const glasses = char.id === "taehyun"
+          ? `<rect x="54" y="64" width="21" height="10" rx="3" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+             <rect x="85" y="64" width="21" height="10" rx="3" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+             <line x1="75" y1="69" x2="85" y2="69" stroke="#cbd5e1" stroke-width="1.6"/>`
+          : "";
+        const collar = char.id === "yeonwoo"
+          ? `<path d="M56 126 L80 156 L104 126" fill="none" stroke="${char.accent}" stroke-width="3"/>
+             <circle cx="92" cy="146" r="3" fill="${char.accent}"/>`
+          : char.id === "taehyun"
+          ? `<polygon points="75,126 85,126 82,164 78,164" fill="#172554"/>
+             <path d="M62 122 L80 142 L98 122" fill="none" stroke="#fff" stroke-width="3"/>`
+          : char.id === "doyun"
+          ? `<path d="M56 132 L104 132 L108 185 L52 185 Z" fill="#0f766e"/>
+             <line x1="63" y1="120" x2="63" y2="142" stroke="#b45309" stroke-width="3"/>
+             <line x1="97" y1="120" x2="97" y2="142" stroke="#b45309" stroke-width="3"/>`
+          : `<path d="M60 124 Q80 140 100 124" fill="none" stroke="${char.accent}" stroke-width="4" stroke-linecap="round"/>
+             <line x1="72" y1="133" x2="72" y2="156" stroke="${char.accent}" stroke-width="2"/>
+             <line x1="88" y1="133" x2="88" y2="156" stroke="${char.accent}" stroke-width="2"/>`;
+        const longHair = char.id === "yeonwoo"
+          ? `<path d="M40 72 Q36 116 48 134 L112 134 Q124 116 120 72 Z" fill="${char.hair}"/>`
+          : "";
+        return `
+          ${longHair}
+          <path d="M22 185 Q28 132 58 124 L102 124 Q132 132 138 185 Z" fill="${char.outfit}"/>
+          ${collar}
+          <rect x="70" y="102" width="20" height="24" rx="8" fill="#f1d3bd"/>
+          <ellipse cx="80" cy="70" rx="31" ry="37" fill="#f5dbc7"/>
+          <path d="M47 64 Q49 26 80 26 Q111 26 113 64 Q102 48 80 48 Q58 48 47 64 Z" fill="${char.hair}"/>
+          <circle cx="65" cy="69" r="3.1" fill="#1e222a"/>
+          <circle cx="95" cy="69" r="3.1" fill="#1e222a"/>
+          <path d="M72 88 Q80 93 88 88" fill="none" stroke="#9e6d56" stroke-width="2" stroke-linecap="round"/>
+          ${glasses}
+        `;
+      }
+
+      /* =====================================================================
+       * 7. DOM REFERENCES & RENDERING HELPERS
+       * ===================================================================== */
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        stageBackdrop: $("stageBackdrop"),
+        stageBgImg: $("stageBgImg"),
+        stageVideo: $("stageVideo"),
+        rainOverlay: $("rainOverlay"),
+        flashbackVignette: $("flashbackVignette"),
+        topKicker: $("topKicker"),
+        topTitle: $("topTitle"),
+        btnLang: $("btnLang"),
+        btnSpeed: $("btnSpeed"),
+        btnNotebook: $("btnNotebook"),
+        notebookCount: $("notebookCount"),
+        btnAssets: $("btnAssets"),
+        btnGM: $("btnGM"),
+        gmCueBanner: $("gmCueBanner"),
+        portraitFrame: $("portraitFrame"),
+        portraitCustomImg: $("portraitCustomImg"),
+        portraitCustomVid: $("portraitCustomVid"),
+        portraitPlaceholder: $("portraitPlaceholder"),
+        portraitAura: $("portraitAura"),
+        portraitSvg: $("portraitSvg"),
+        portraitKoName: $("portraitKoName"),
+        portraitRole: $("portraitRole"),
+        dialogueSheet: $("dialogueSheet"),
+        glossPopover: $("glossPopover"),
+        glossTerm: $("glossTerm"),
+        glossBase: $("glossBase"),
+        glossZh: $("glossZh"),
+        glossEn: $("glossEn"),
+        glossNote: $("glossNote"),
+        glossSpeakBtn: $("glossSpeakBtn"),
+        glossCloseBtn: $("glossCloseBtn"),
+        recapModal: $("recapModal"),
+        recapTitle: $("recapTitle"),
+        recapBody: $("recapBody"),
+        btnRecapContinue: $("btnRecapContinue"),
+        btnRecapConfirm: $("btnRecapConfirm"),
+        notebookModal: $("notebookModal"),
+        btnNotebookClose: $("btnNotebookClose"),
+        notebookContent: $("notebookContent"),
+        tabVocabCount: $("tabVocabCount"),
+        tabGrammarCount: $("tabGrammarCount"),
+        assetsModal: $("assetsModal"),
+        btnAssetsClose: $("btnAssetsClose"),
+        assetUploadList: $("assetUploadList"),
+        gmModal: $("gmModal"),
+        btnGmClose: $("btnGmClose"),
+        gmDrawerContent: $("gmDrawerContent"),
+        titleScreen: $("titleScreen"),
+        btnStartGame: $("btnStartGame"),
+        btnResumeGame: $("btnResumeGame")
+      };
+
+      function getCurrentScene() {
+        return SCENES[state.sceneIdx] || SCENES[SCENES.length - 1];
+      }
+
+      function getBondStageInfo(dates) {
+        if (dates >= 8) return { petals: 4, label: "誓約圓滿（已鎖定單人線）" };
+        if (dates >= 6) return { petals: 3, label: "心意明朗（將近鎖定）" };
+        if (dates >= 4) return { petals: 2, label: "曖昧升溫（專屬親近）" };
+        if (dates >= 2) return { petals: 1, label: "破冰心動（已解鎖小動作）" };
+        return { petals: 0, label: dates === 1 ? "初識悸動（再約 1 次解鎖破冰）" : "初識同行" };
+      }
+
+      function renderBondPetalsHtml(dates) {
+        const info = getBondStageInfo(dates);
+        let dots = "";
+        for (let i = 0; i < 4; i++) {
+          dots += `<span class="petal ${i < info.petals ? "lit" : ""}"></span>`;
+        }
+        return `<span class="bond-petals" title="${info.label}">${dots}</span>`;
+      }
+
+      function setBackdrop(bgKey, mood = "normal", rain = false) {
+        els.stageBackdrop.className = `stage-backdrop bg-${bgKey} ${mood === "flashback" ? "mood-flashback" : ""}`;
+        els.rainOverlay.classList.toggle("active", Boolean(rain));
+        els.flashbackVignette.classList.toggle("active", mood === "flashback");
+
+        const bgAsset = customAssets.bg;
+        if (bgAsset) {
+          if (bgAsset.type === "video") {
+            els.stageBgImg.classList.remove("active");
+            els.stageVideo.src = bgAsset.url;
+            els.stageVideo.classList.add("active");
+            els.stageVideo.play().catch(() => {});
+          } else {
+            els.stageVideo.classList.remove("active");
+            els.stageBgImg.src = bgAsset.url;
+            els.stageBgImg.classList.add("active");
+          }
+        } else {
+          els.stageBgImg.classList.remove("active");
+          els.stageVideo.classList.remove("active");
+        }
+      }
+
+      function setPortrait(speakerId, preset = "warm") {
+        const char = CHARACTERS[speakerId];
+        els.portraitFrame.classList.remove("preset-shock", "anim-enter");
+        void els.portraitFrame.offsetWidth;
+        if (preset === "shock") els.portraitFrame.classList.add("preset-shock");
+        else els.portraitFrame.classList.add("anim-enter");
+
+        if (!char || speakerId === "narrator") {
+          els.portraitFrame.style.opacity = "0";
+          return;
+        }
+        els.portraitFrame.style.opacity = "1";
+
+        const custom = customAssets[speakerId];
+        if (custom) {
+          els.portraitPlaceholder.classList.add("hidden");
+          if (custom.type === "video") {
+            els.portraitCustomImg.classList.remove("active");
+            if (els.portraitCustomVid.src !== custom.url) els.portraitCustomVid.src = custom.url;
+            els.portraitCustomVid.classList.add("active");
+            els.portraitCustomVid.play().catch(() => {});
+          } else {
+            els.portraitCustomVid.classList.remove("active");
+            els.portraitCustomImg.src = custom.url;
+            els.portraitCustomImg.classList.add("active");
+          }
+        } else {
+          els.portraitCustomImg.classList.remove("active");
+          els.portraitCustomVid.classList.remove("active");
+          els.portraitPlaceholder.classList.remove("hidden");
+          els.portraitAura.style.background = char.color;
+          els.portraitSvg.innerHTML = buildStylizedBustSvg(char);
+          els.portraitKoName.textContent = char.ko;
+          els.portraitKoName.style.color = "#fff";
+          els.portraitRole.textContent = `${char.zh} · ${char.register}`;
+        }
+      }
+
+      function renderSubtitlesHtml(zh, en) {
+        if (state.langMode === "off") return "";
+        const parts = [];
+        if (state.langMode === "both" || state.langMode === "zh") {
+          parts.push(`<div class="sub-zh">${zh}</div>`);
+        }
+        if (state.langMode === "both" || state.langMode === "en") {
+          parts.push(`<div class="sub-en">${en}</div>`);
+        }
+        return `<div class="sub-block">${parts.join("")}</div>`;
+      }
+
+      function updateGmBanner(cueId, extra = "") {
+        els.btnGM.classList.toggle("active", state.gmMode);
+        if (!state.gmMode) {
+          els.gmCueBanner.classList.remove("visible");
+          return;
+        }
+        const sc = getCurrentScene();
+        const qInfo = state.mistakeQueue.map((q) => `${q.id}(ready@${q.earliestTrigger})`).join(", ") || "empty";
+        els.gmCueBanner.innerHTML =
+          `🎬 <strong>${cueId || "rooftop_evening_idle.mp4"}</strong> · ${sc.yonsei} · TOPIK ${sc.topik}<br/>` +
+          `Choice#: ${state.choiceCounter} · Queue: [${qInfo}]${extra ? " · " + extra : ""}`;
+        els.gmCueBanner.classList.add("visible");
+      }
+
+      function updateNotebookBadge() {
+        const total = state.learnedVocab.length + state.learnedGrammar.length;
+        els.notebookCount.textContent = String(total);
+        els.tabVocabCount.textContent = String(state.learnedVocab.length);
+        els.tabGrammarCount.textContent = String(state.learnedGrammar.length);
+      }
+
+      function updateTopChrome() {
+        const sc = getCurrentScene();
+        els.topKicker.textContent = `ACT ${sc.act} · CHAPTER ${sc.chapter}`;
+        els.topTitle.textContent = sc.chapterTitle;
+        const langLabels = { both: "繁+EN", zh: "僅繁中", en: "EN-GB", off: "無字幕" };
+        els.btnLang.textContent = langLabels[state.langMode];
+        els.btnSpeed.textContent = state.speechRate === 1.0 ? "1.0x" : "0.75x";
+        updateNotebookBadge();
+      }
+
+      /* =====================================================================
+       * 8. SPACED-REPETITION CALLBACK ENGINE (Cooldown >= 1 full choice!)
+       * ===================================================================== */
+      function popDueCallback(forceFlush = false) {
+        const idx = state.mistakeQueue.findIndex(
+          (item) => forceFlush || state.choiceCounter >= item.earliestTrigger
+        );
+        if (idx === -1) return null;
+        return state.mistakeQueue.splice(idx, 1)[0];
+      }
+
+      function advanceAfterLessonOrScene() {
+        // Check if any spaced-repetition callback is NOW due (earliestTrigger <= choiceCounter)!
+        const due = popDueCallback(false);
+        if (due) {
+          state.activeCallback = due;
+          state.phase = "callback_dialogue";
+          saveState();
+          render();
+          return;
+        }
+
+        // Advance to next scene in Act 1
+        if (state.sceneIdx + 1 < SCENES.length) {
+          state.sceneIdx += 1;
+          const next = getCurrentScene();
+          state.turnIdx = 0;
+          state.activeLi = null;
+          state.phase = next.kind === "freetime" ? "freetime_pick" : "dialogue";
+          saveState();
+          render();
+          return;
+        }
+
+        // End of Act 1 demo: flush any remaining cooled-down mistakes (just like Pre-Dawn Window!)
+        const trailing = popDueCallback(true);
+        if (trailing) {
+          state.activeCallback = trailing;
+          state.phase = "callback_dialogue";
+          saveState();
+          render();
+          return;
+        }
+
+        state.phase = "act1_complete";
+        saveState();
+        render();
+      }
+
+      /* =====================================================================
+       * 9. MAIN SCENE RENDERER
+       * ===================================================================== */
+      function render() {
+        updateTopChrome();
+        closeGloss();
+        const sc = getCurrentScene();
+        const sheet = els.dialogueSheet;
+
+        if (state.phase === "dialogue") {
+          const turns = sc.kind === "freetime" ? sc.routes[state.activeLi].turns : sc.turns;
+          const turn = turns[state.turnIdx];
+          const bg = sc.kind === "freetime" ? sc.routes[state.activeLi].bg : sc.bg;
+          const cue = turn.cue || (sc.kind === "freetime" ? sc.routes[state.activeLi].cue : "");
+          setBackdrop(bg, sc.mood, sc.rain);
+          setPortrait(turn.speaker, turn.preset);
+          collectGlossFromText(turn.ko);
+          updateNotebookBadge();
+          updateGmBanner(cue);
+
+          const char = CHARACTERS[turn.speaker];
+          sheet.innerHTML = `
+            <div class="speaker-row">
+              <div class="speaker-tag">
+                <span class="speaker-dot" style="background:${char.color}"></span>
+                <span>${char.zh}</span>
+                <span class="register-chip">${char.register}</span>
+              </div>
+              <div class="audio-controls">
+                <button class="tiny-btn" id="btnSpeakLine">🔊 朗讀</button>
+              </div>
+            </div>
+            <div class="ko-line">${renderGlossHtml(turn.ko)}</div>
+            ${renderSubtitlesHtml(turn.zh, turn.en)}
+            <div class="sheet-footer">
+              <span class="progress-dots">對話 ${state.turnIdx + 1} / ${turns.length} · 點擊虛底線韓詞查義</span>
+              <button class="primary-btn" id="btnNextTurn">${state.turnIdx + 1 < turns.length ? "下一句 →" : "進入韓語抉擇 →"}</button>
+            </div>
+          `;
+          $("btnSpeakLine").onclick = () => speakKorean(turn.ko);
+          $("btnNextTurn").onclick = () => {
+            if (state.turnIdx + 1 < turns.length) {
+              state.turnIdx += 1;
+            } else {
+              state.phase = "choice";
+            }
+            saveState();
+            render();
+          };
+          return;
+        }
+
+        if (state.phase === "choice") {
+          const choiceObj = sc.kind === "freetime" ? sc.routes[state.activeLi].choice : sc.choice;
+          const bg = sc.kind === "freetime" ? sc.routes[state.activeLi].bg : sc.bg;
+          setBackdrop(bg, sc.mood, sc.rain);
+          updateGmBanner(sc.kind === "freetime" ? sc.routes[state.activeLi].cue : `${sc.id}_choice`, "CHOICE");
+
+          const promptSub = state.langMode === "en" ? choiceObj.promptEn : choiceObj.promptZh;
+          sheet.innerHTML = `
+            <div class="prompt-hint">${promptSub}</div>
+            <div class="choice-list">
+              ${choiceObj.options
+                .map(
+                  (opt, idx) => `
+                  <button class="choice-btn" data-opt="${idx}">
+                    <span class="choice-ko">${opt.ko}</span>
+                    ${state.langMode !== "off" ? `<span class="choice-hint">${opt.hintZh}</span>` : ""}
+                  </button>`
+                )
+                .join("")}
+            </div>
+          `;
+          sheet.querySelectorAll(".choice-btn").forEach((btn) => {
+            btn.onclick = () => handleChoiceSelect(Number(btn.dataset.opt));
+          });
+          return;
+        }
+
+        if (state.phase === "reaction") {
+          const r = state.lastReaction;
+          const char = CHARACTERS[r.speaker];
+          setPortrait(r.speaker, r.preset);
+          updateGmBanner(r.cue, r.isCorrect ? "PASS" : "MISTAKE (queued w/ cooldown>=1)");
+
+          const milestoneHtml = state.pendingMilestone
+            ? `<div class="milestone-banner">
+                 <div class="milestone-title">✨ ${state.pendingMilestone.title}</div>
+                 <div class="milestone-body">${state.pendingMilestone.text}</div>
+               </div>`
+            : "";
+
+          sheet.innerHTML = `
+            ${milestoneHtml}
+            <div class="speaker-row">
+              <div class="speaker-tag">
+                <span class="speaker-dot" style="background:${char.color}"></span>
+                <span>${char.zh}</span>
+                <span class="register-chip">${char.register}</span>
+              </div>
+              <button class="tiny-btn" id="btnSpeakReaction">🔊 朗讀</button>
+            </div>
+            <div class="ko-line">${renderGlossHtml(r.ko)}</div>
+            ${renderSubtitlesHtml(r.zh, r.en)}
+            <div class="sheet-footer">
+              <span class="progress-dots">${r.isCorrect ? "自然表達成功" : "劇情繼續推進（已默默記下待日後重溫）"}</span>
+              <button class="primary-btn" id="btnAfterReaction">檢視本課重點 →</button>
+            </div>
+          `;
+          $("btnSpeakReaction").onclick = () => speakKorean(r.ko);
+          $("btnAfterReaction").onclick = () => {
+            state.pendingMilestone = null;
+            if (sc.kind === "beat" && sc.flashback && !r.flashbackShown) {
+              r.flashbackShown = true;
+              state.phase = "flashback";
+              saveState();
+              render();
+            } else {
+              openRecapModal(state.pendingLesson);
+            }
+          };
+          return;
+        }
+
+        if (state.phase === "flashback") {
+          const fb = sc.flashback;
+          setBackdrop(sc.bg, "flashback", false);
+          setPortrait("narrator");
+          updateGmBanner(`${fb.id.toLowerCase()}_muffled.mp4`, `FLASHBACK ${fb.id} (Zero ?-marker)`);
+
+          sheet.innerHTML = `
+            <div class="narration-box">${state.langMode === "en" ? fb.triggerEn : fb.triggerZh}</div>
+            <div class="ko-line flashback-whisper">${fb.ko}</div>
+            ${renderSubtitlesHtml(fb.zh, fb.en)}
+            <div class="narration-box" style="margin-top:4px;color:#d6d0c4;">${fb.snapbackZh}</div>
+            <div class="sheet-footer">
+              <span class="progress-dots">記憶迴響 · 一閃而逝的既視感</span>
+              <button class="primary-btn" id="btnFbNext">檢視本課重點 →</button>
+            </div>
+          `;
+          speakKorean(fb.ko);
+          $("btnFbNext").onclick = () => {
+            setBackdrop(sc.bg, "normal", false);
+            openRecapModal(state.pendingLesson);
+          };
+          return;
+        }
+
+        if (state.phase === "freetime_pick") {
+          setBackdrop(sc.bg, "normal", sc.rain);
+          setPortrait("narrator");
+          updateGmBanner("rooftop_evening_idle.mp4", `FT SLOT ${sc.id}`);
+
+          const cardsHtml = ["minjun", "doyun", "taehyun", "yeonwoo"]
+            .map((li) => {
+              const c = CHARACTERS[li];
+              const rt = sc.routes[li];
+              const dates = state.dateCounts[li];
+              const info = getBondStageInfo(dates);
+              return `
+                <button class="ft-card ${dates >= 1 ? "glow-warm" : ""}" data-li="${li}">
+                  <div class="ft-card-head">
+                    <span class="ft-card-name" style="color:${c.color === "#94a3b8" ? "#e2e8f0" : c.color}">${c.zh}</span>
+                    ${renderBondPetalsHtml(dates)}
+                  </div>
+                  <div class="ft-card-loc">${rt.locZh}</div>
+                  <div class="bond-stage-label">${info.label}</div>
+                </button>
+              `;
+            })
+            .join("");
+
+          sheet.innerHTML = `
+            <div class="narration-box">${state.langMode === "en" ? sc.introEn : sc.introZh}</div>
+            <div class="ft-grid">${cardsHtml}</div>
+          `;
+          sheet.querySelectorAll(".ft-card").forEach((card) => {
+            card.onclick = () => {
+              state.activeLi = card.dataset.li;
+              state.turnIdx = 0;
+              state.phase = "dialogue";
+              saveState();
+              render();
+            };
+          });
+          return;
+        }
+
+        if (state.phase === "callback_dialogue") {
+          const cb = state.activeCallback;
+          const char = CHARACTERS[cb.setupSpeaker];
+          setBackdrop(cb.bg, "normal", false);
+          setPortrait(cb.setupSpeaker, "warm");
+          updateGmBanner(cb.cue, `SPACED CALLBACK (cooldown cleared!) +${cb.remainingPts}`);
+
+          sheet.innerHTML = `
+            <div class="speaker-row">
+              <div class="speaker-tag">
+                <span class="speaker-dot" style="background:${char.color}"></span>
+                <span>${char.zh}</span>
+                <span class="register-chip">${cb.locationZh}</span>
+              </div>
+              <button class="tiny-btn" id="btnSpeakCb">🔊 朗讀</button>
+            </div>
+            <div class="ko-line">${renderGlossHtml(cb.setupKo)}</div>
+            ${renderSubtitlesHtml(cb.setupZh, cb.setupEn)}
+            <div class="sheet-footer">
+              <span class="progress-dots">日常新插曲</span>
+              <button class="primary-btn" id="btnCbChoice">開口回應 →</button>
+            </div>
+          `;
+          $("btnSpeakCb").onclick = () => speakKorean(cb.setupKo);
+          $("btnCbChoice").onclick = () => {
+            state.phase = "callback_choice";
+            saveState();
+            render();
+          };
+          return;
+        }
+
+        if (state.phase === "callback_choice") {
+          const cb = state.activeCallback;
+          setBackdrop(cb.bg, "normal", false);
+          updateGmBanner(cb.cue, "CALLBACK CHOICE");
+
+          sheet.innerHTML = `
+            <div class="prompt-hint">${cb.promptZh}</div>
+            <div class="choice-list">
+              ${cb.options
+                .map(
+                  (opt, idx) => `
+                  <button class="choice-btn" data-cbopt="${idx}">
+                    <span class="choice-ko">${opt.ko}</span>
+                    ${state.langMode !== "off" ? `<span class="choice-hint">${opt.hintZh}</span>` : ""}
+                  </button>`
+                )
+                .join("")}
+            </div>
+          `;
+          sheet.querySelectorAll(".choice-btn").forEach((btn) => {
+            btn.onclick = () => {
+              const opt = cb.options[Number(btn.dataset.cbopt)];
+              if (opt.isCorrect) {
+                if (cb.remainingPts > 0) {
+                  state.affinity[cb.li] += cb.remainingPts;
+                }
+                state.lastReaction = {
+                  speaker: cb.setupSpeaker,
+                  preset: "warm",
+                  ko: opt.reactionKo,
+                  zh: opt.reactionZh,
+                  en: opt.reactionEn,
+                  isCorrect: true,
+                  cue: cb.cue
+                };
+              } else {
+                if ((cb.retriesLeft || 0) > 0) {
+                  // Scaffolded 1 retry queued with cooldown again
+                  state.mistakeQueue.push({
+                    ...cb,
+                    retriesLeft: cb.retriesLeft - 1,
+                    earliestTrigger: state.choiceCounter + 1
+                  });
+                }
+                state.lastReaction = {
+                  speaker: cb.setupSpeaker,
+                  preset: "shock",
+                  ko: opt.reactionKo,
+                  zh: opt.reactionZh,
+                  en: opt.reactionEn,
+                  isCorrect: false,
+                  cue: cb.cue
+                };
+              }
+              state.phase = "callback_reaction";
+              saveState();
+              render();
+            };
+          });
+          return;
+        }
+
+        if (state.phase === "callback_reaction") {
+          const r = state.lastReaction;
+          const char = CHARACTERS[r.speaker];
+          setPortrait(r.speaker, r.preset);
+          updateGmBanner(r.cue, r.isCorrect ? "CALLBACK REDEEMED" : "RETRY QUEUED");
+
+          sheet.innerHTML = `
+            <div class="speaker-row">
+              <div class="speaker-tag">
+                <span class="speaker-dot" style="background:${char.color}"></span>
+                <span>${char.zh}</span>
+              </div>
+              <button class="tiny-btn" id="btnSpeakCbR">🔊 朗讀</button>
+            </div>
+            <div class="ko-line">${renderGlossHtml(r.ko)}</div>
+            ${renderSubtitlesHtml(r.zh, r.en)}
+            <div class="sheet-footer">
+              <span class="progress-dots">${r.isCorrect ? "成功把先前生疏的用法說得非常自然！" : "沒關係，之後還會再遇到練習機會"}</span>
+              <button class="primary-btn" id="btnCbDone">繼續旅程 →</button>
+            </div>
+          `;
+          $("btnSpeakCbR").onclick = () => speakKorean(r.ko);
+          $("btnCbDone").onclick = () => {
+            state.activeCallback = null;
+            advanceAfterLessonOrScene();
+          };
+          return;
+        }
+
+        if (state.phase === "act1_complete") {
+          setBackdrop("rooftop_morning", "normal", false);
+          setPortrait("narrator");
+          updateGmBanner("act1_complete_summary", "ACT 1 DEMO FINISHED");
+
+          const bondSummary = ["minjun", "doyun", "taehyun", "yeonwoo"]
+            .map((li) => {
+              const c = CHARACTERS[li];
+              const info = getBondStageInfo(state.dateCounts[li]);
+              return `<div class="reg-row">
+                <span class="reg-tag" style="color:${c.color === "#94a3b8" ? "#e2e8f0" : c.color}">${c.zh}</span>
+                <span>${renderBondPetalsHtml(state.dateCounts[li])} <span style="font-size:11px;color:var(--text-sub);margin-left:4px;">${info.label}</span></span>
+              </div>`;
+            })
+            .join("");
+
+          sheet.innerHTML = `
+            <div class="milestone-banner">
+              <div class="milestone-title">🎉 第一幕試玩完成！（延世 1-1 ~ 1-2 · TOPIK 1）</div>
+              <div class="milestone-body">
+                你已完成 Ch. 1–4 全部主線與 3 次自由行程！已收錄 <strong>${state.learnedVocab.length} 個生字</strong> 與 <strong>${state.learnedGrammar.length} 組核心文法</strong> 至【學習紀錄冊】，隨時可點右上角重溫。
+              </div>
+            </div>
+            <div class="register-table">${bondSummary}</div>
+            <div class="sheet-footer" style="margin-top:6px;">
+              <button class="secondary-btn" id="btnOpenBookEnd">打開學習紀錄冊</button>
+              <button class="primary-btn" id="btnRestartDemo">重新試玩不同路線</button>
+            </div>
+          `;
+          $("btnOpenBookEnd").onclick = () => openNotebook();
+          $("btnRestartDemo").onclick = () => {
+            state = defaultState();
+            state.started = true;
+            saveState();
+            render();
+          };
+        }
+      }
+
+      /* =====================================================================
+       * 10. CHOICE EVALUATION + BOND MILESTONE + SPACED COOLDOWN QUEUEING
+       * ===================================================================== */
+      function handleChoiceSelect(optIndex) {
+        const sc = getCurrentScene();
+        const isFt = sc.kind === "freetime";
+        const choiceObj = isFt ? sc.routes[state.activeLi].choice : sc.choice;
+        const lesson = isFt ? sc.routes[state.activeLi].lesson : sc.lesson;
+        const opt = choiceObj.options[optIndex];
+
+        state.choiceCounter += 1;
+        state.pendingLesson = lesson;
+        addLearnedLesson(lesson);
+
+        if (isFt) {
+          const li = state.activeLi;
+          state.dateCounts[li] += 1;
+          if (opt.isCorrect) {
+            state.affinity[li] += 10;
+          } else {
+            state.affinity[li] += 3;
+            if (opt.callback) {
+              // SPACED REPETITION: earliestTrigger = choiceCounter + 2 (at least 1 OTHER full choice later!)
+              state.mistakeQueue.push({
+                ...opt.callback,
+                retriesLeft: 1,
+                earliestTrigger: state.choiceCounter + 1
+              });
+            }
+          }
+          // Check Tier 1 Bond Milestone (2nd date!)
+          const key = `${li}_2`;
+          if (state.dateCounts[li] === 2 && !state.unlockedMilestones[key]) {
+            state.unlockedMilestones[key] = true;
+            state.pendingMilestone = CHARACTERS[li].milestone2;
+          }
+        } else {
+          // Shared Main Beat: +1 to all 4 LIs regardless of pass/mistake
+          ["minjun", "doyun", "taehyun", "yeonwoo"].forEach((id) => {
+            state.affinity[id] += 1;
+          });
+          if (!opt.isCorrect && opt.callback) {
+            state.mistakeQueue.push({
+              ...opt.callback,
+              retriesLeft: 1,
+              earliestTrigger: state.choiceCounter + 1
+            });
+          }
+        }
+
+        state.lastReaction = {
+          speaker: opt.reactionSpeaker || state.activeLi,
+          preset: opt.reactionPreset || (opt.isCorrect ? "warm" : "shock"),
+          ko: opt.reactionKo,
+          zh: opt.reactionZh,
+          en: opt.reactionEn,
+          isCorrect: opt.isCorrect,
+          cue: isFt ? sc.routes[state.activeLi].cue : `${sc.id}_react`,
+          flashbackShown: false
+        };
+        state.phase = "reaction";
+        saveState();
+        render();
+      }
+
+      /* =====================================================================
+       * 11. LESSON RECAP MODAL & PERMANENT STUDY NOTEBOOK
+       * ===================================================================== */
+      function renderGrammarCardHtml(g) {
+        const mirrorHtml = (g.mirror || [])
+          .map((m) => {
+            const c = CHARACTERS[m.li];
+            return `<div class="reg-row">
+              <span class="reg-tag" style="color:${c.color === "#94a3b8" ? "#e2e8f0" : c.color}">${c.zh} · ${c.register.split("（")[0]}</span>
+              <span class="reg-kr">${m.text}</span>
+            </div>`;
+          })
+          .join("");
+        return `
+          <div class="study-item">
+            <div class="study-item-top">
+              <span class="study-ko">${g.title}</span>
+              <button class="tiny-btn" data-speak="${g.exampleKo.replace(/"/g, "&quot;")}">🔊 例句</button>
+            </div>
+            <div class="study-zh">${g.zh}</div>
+            <div class="study-en">${g.en}</div>
+            <div class="study-example"><strong>劇中例句：</strong>${g.exampleKo}<br/>${g.exampleZh}</div>
+            ${mirrorHtml ? `<div style="font-size:11px;color:#f3d5a5;margin-top:6px;">四語體對照小卡（專攻單人亦不錯過其他敬語）：</div><div class="register-table">${mirrorHtml}</div>` : ""}
+          </div>
+        `;
+      }
+
+      function renderVocabCardHtml(word) {
+        const entry = GLOSSARY[word];
+        if (!entry) return "";
+        const starred = Boolean(state.bookmarks[word]);
+        return `
+          <div class="study-item">
+            <div class="study-item-top">
+              <div>
+                <span class="study-ko">${word}</span>
+                <span class="register-chip" style="margin-left:5px;">原形：${entry.base}</span>
+              </div>
+              <div class="audio-controls">
+                <button class="tiny-btn" data-speak="${word}">🔊</button>
+                <button class="tiny-btn" data-star="${word}">${starred ? "★ 已標記" : "☆ 複習"}</button>
+              </div>
+            </div>
+            <div class="study-zh">${entry.zh}</div>
+            <div class="study-en">${entry.en}</div>
+          </div>
+        `;
+      }
+
+      function openRecapModal(lesson) {
+        if (!lesson) {
+          advanceAfterLessonOrScene();
+          return;
+        }
+        els.recapTitle.textContent = lesson.title;
+        const vocabHtml = (lesson.vocab || []).map(renderVocabCardHtml).join("");
+        const grammarHtml = (lesson.grammar || []).map(renderGrammarCardHtml).join("");
+        els.recapBody.innerHTML = `
+          <div style="font-size:12px;font-weight:700;color:#f3d5a5;">📖 本課文法重點（Grammar）</div>
+          ${grammarHtml}
+          <div style="font-size:12px;font-weight:700;color:#f3d5a5;margin-top:4px;">🔤 本課核心生字（Vocabulary）</div>
+          ${vocabHtml}
+        `;
+        bindStudyCardActions(els.recapBody);
+        els.recapModal.classList.add("open");
+      }
+
+      function bindStudyCardActions(container) {
+        container.querySelectorAll("[data-speak]").forEach((btn) => {
+          btn.onclick = () => speakKorean(btn.dataset.speak);
+        });
+        container.querySelectorAll("[data-star]").forEach((btn) => {
+          btn.onclick = () => {
+            const w = btn.dataset.star;
+            state.bookmarks[w] = !state.bookmarks[w];
+            saveState();
+            btn.textContent = state.bookmarks[w] ? "★ 已標記" : "☆ 複習";
+          };
+        });
+      }
+
+      function openNotebook() {
+        els.notebookModal.classList.add("open");
+        renderNotebookTab();
+      }
+
+      function renderNotebookTab() {
+        els.notebookModal.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === state.notebookTab);
+        });
+        const box = els.notebookContent;
+        if (state.notebookTab === "vocab") {
+          if (!state.learnedVocab.length) {
+            box.innerHTML = `<div class="study-item"><div class="study-zh">尚未收錄生字——開始對話或點擊韓語虛底線詞彙即會自動歸檔！</div></div>`;
+          } else {
+            // Starred items first
+            const sorted = [...state.learnedVocab].sort((a, b) => (state.bookmarks[b] ? 1 : 0) - (state.bookmarks[a] ? 1 : 0));
+            box.innerHTML = sorted.map(renderVocabCardHtml).join("");
+            bindStudyCardActions(box);
+          }
+          return;
+        }
+        if (state.notebookTab === "grammar") {
+          if (!state.learnedGrammar.length) {
+            box.innerHTML = `<div class="study-item"><div class="study-zh">完成第一個劇情抉擇後，本課文法與四語體對照小卡將永久保存於此。</div></div>`;
+          } else {
+            box.innerHTML = state.learnedGrammar.map(renderGrammarCardHtml).join("");
+            bindStudyCardActions(box);
+          }
+          return;
+        }
+        // Bonds visual ladder (NO raw numbers!)
+        const ladder = ["minjun", "doyun", "taehyun", "yeonwoo"]
+          .map((li) => {
+            const c = CHARACTERS[li];
+            const d = state.dateCounts[li];
+            const info = getBondStageInfo(d);
+            return `
+              <div class="study-item">
+                <div class="study-item-top">
+                  <span class="study-ko" style="color:${c.color === "#94a3b8" ? "#e2e8f0" : c.color}">${c.zh}（${c.ko}）</span>
+                  ${renderBondPetalsHtml(d)}
+                </div>
+                <div class="study-zh">目前階段：<strong>${info.label}</strong></div>
+                <div class="study-en">漸進親密誘因：2 次破冰小動作 → 4 次曖昧特寫 → 6 次肢體親近 → 8 次誓約定情（鎖定單人結局）</div>
+              </div>
+            `;
+          })
+          .join("");
+        box.innerHTML = ladder;
+      }
+
+      /* =====================================================================
+       * 12. CUSTOM LOCAL ASSET SLOT LOADER (Gemini Portraits & Flow 9:16 MP4)
+       * ===================================================================== */
+      function openAssetsModal() {
+        const slots = [
+          { key: "minjun", label: "河敏俊（立繪 / 9:16 MP4）" },
+          { key: "doyun", label: "徐道允（立繪 / 9:16 MP4）" },
+          { key: "taehyun", label: "姜泰賢（立繪 / 9:16 MP4）" },
+          { key: "yeonwoo", label: "白延宇（立繪 / 9:16 MP4）" },
+          { key: "bg", label: "舞台背景（9:16 圖片或影片）" }
+        ];
+        els.assetUploadList.innerHTML = slots
+          .map(
+            (s) => `
+            <div class="upload-row">
+              <span>${s.label} ${customAssets[s.key] ? "✅" : ""}</span>
+              <label class="upload-label">選擇檔案<input type="file" accept="image/*,video/mp4,video/webm" data-slot="${s.key}" /></label>
+            </div>`
+          )
+          .join("");
+        els.assetUploadList.querySelectorAll("input[type=file]").forEach((inp) => {
+          inp.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const slot = inp.dataset.slot;
+            if (customAssets[slot]?.url) URL.revokeObjectURL(customAssets[slot].url);
+            customAssets[slot] = {
+              url: URL.createObjectURL(file),
+              type: file.type.startsWith("video/") ? "video" : "image"
+            };
+            openAssetsModal();
+            render();
+          };
+        });
+        els.assetsModal.classList.add("open");
+      }
+
+      /* =====================================================================
+       * 13. GM DEBUG DRAWER
+       * ===================================================================== */
+      function openGmModal() {
+        const sc = getCurrentScene();
+        const affHtml = ["minjun", "doyun", "taehyun", "yeonwoo"]
+          .map((li) => {
+            const c = CHARACTERS[li];
+            return `<div class="gm-stat"><strong>${c.zh}</strong><br/>Affinity: ${state.affinity[li]} / 100<br/>Dates: ${state.dateCounts[li]}</div>`;
+          })
+          .join("");
+        const qHtml = state.mistakeQueue.length
+          ? state.mistakeQueue
+              .map(
+                (q) =>
+                  `<div class="study-item"><div class="study-zh"><strong>${q.id}</strong>（${q.locationZh}）</div><div class="study-en">當前抉擇數：${state.choiceCounter}｜最早觸發門檻：${q.earliestTrigger}（間隔 ≥ 1 情景）｜補分：+${q.remainingPts}</div></div>`
+              )
+              .join("")
+          : `<div class="study-en">目前錯題佇列為空（答錯任一題即可觀察冷卻計數如何至少隔 1 情景才回收）。</div>`;
+
+        els.gmDrawerContent.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:12.5px;font-weight:700;">頂部 GM Cue 條顯示</span>
+            <button class="tiny-btn" id="btnToggleGmBar">${state.gmMode ? "開啟中（點此隱藏）" : "已隱藏（點此開啟）"}</button>
+          </div>
+          <div class="gm-grid">${affHtml}</div>
+          <div class="study-item">
+            <div class="study-zh"><strong>首爾文化筆記（서울 문화 노트）：</strong></div>
+            <div class="study-en">${sc.cultureNote || "—"}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:5px;">間隔錯題回收佇列（mistakeQueue）</div>
+            ${qHtml}
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:5px;">快速跳轉測試（Jump）</div>
+            <div class="gm-jump-row">
+              ${SCENES.map((s, idx) => `<button class="tiny-btn" data-jump="${idx}">${s.id} (Ch.${s.chapter})</button>`).join("")}
+              <button class="tiny-btn" id="btnGmReset" style="border-color:rgba(239,68,68,0.5);color:#fca5a5;">重置進度</button>
+            </div>
+          </div>
+        `;
+        $("btnToggleGmBar").onclick = () => {
+          state.gmMode = !state.gmMode;
+          saveState();
+          openGmModal();
+          render();
+        };
+        els.gmDrawerContent.querySelectorAll("[data-jump]").forEach((btn) => {
+          btn.onclick = () => {
+            state.sceneIdx = Number(btn.dataset.jump);
+            const target = getCurrentScene();
+            state.turnIdx = 0;
+            state.activeLi = null;
+            state.phase = target.kind === "freetime" ? "freetime_pick" : "dialogue";
+            els.gmModal.classList.remove("open");
+            saveState();
+            render();
+          };
+        });
+        $("btnGmReset").onclick = () => {
+          state = defaultState();
+          state.started = true;
+          saveState();
+          els.gmModal.classList.remove("open");
+          render();
+        };
+        els.gmModal.classList.add("open");
+      }
+
+      /* =====================================================================
+       * 14. GLOSS POPOVER & GLOBAL EVENT BINDINGS
+       * ===================================================================== */
+      function openGloss(word) {
+        const entry = GLOSSARY[word];
+        if (!entry) return;
+        addLearnedVocab(word);
+        updateNotebookBadge();
+        saveState();
+        els.glossTerm.textContent = word;
+        els.glossBase.textContent = `原形：${entry.base}`;
+        els.glossZh.textContent = entry.zh;
+        els.glossEn.textContent = entry.en;
+        els.glossNote.textContent = entry.note || "";
+        els.glossSpeakBtn.onclick = () => speakKorean(word);
+        els.glossPopover.classList.add("open");
+      }
+
+      function closeGloss() {
+        els.glossPopover.classList.remove("open");
+      }
+
+      els.dialogueSheet.addEventListener("click", (e) => {
+        const target = e.target.closest(".gloss-word");
+        if (target) {
+          e.stopPropagation();
+          openGloss(target.dataset.gloss);
+        }
+      });
+      els.glossCloseBtn.onclick = closeGloss;
+
+      els.btnLang.onclick = () => {
+        const order = ["both", "zh", "en", "off"];
+        state.langMode = order[(order.indexOf(state.langMode) + 1) % order.length];
+        saveState();
+        render();
+      };
+      els.btnSpeed.onclick = () => {
+        state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
+        saveState();
+        updateTopChrome();
+      };
+      els.btnNotebook.onclick = openNotebook;
+      els.btnNotebookClose.onclick = () => els.notebookModal.classList.remove("open");
+      els.notebookModal.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.onclick = () => {
+          state.notebookTab = btn.dataset.tab;
+          renderNotebookTab();
+        };
+      });
+
+      const closeRecapAndAdvance = () => {
+        els.recapModal.classList.remove("open");
+        state.pendingLesson = null;
+        advanceAfterLessonOrScene();
+      };
+      els.btnRecapContinue.onclick = closeRecapAndAdvance;
+      els.btnRecapConfirm.onclick = closeRecapAndAdvance;
+
+      els.btnAssets.onclick = openAssetsModal;
+      els.btnAssetsClose.onclick = () => els.assetsModal.classList.remove("open");
+      els.btnGM.onclick = openGmModal;
+      els.btnGmClose.onclick = () => els.gmModal.classList.remove("open");
+
+      // Backdrop click closes modals (except recap which guides forward)
+      [els.notebookModal, els.assetsModal, els.gmModal].forEach((m) => {
+        m.addEventListener("click", (e) => {
+          if (e.target === m) m.classList.remove("open");
+        });
+      });
+
+      // Boot sequence
+      const hasSaved = loadState();
+      if (hasSaved && state.started) {
+        els.btnResumeGame.style.display = "inline-flex";
+      }
+      els.btnStartGame.onclick = () => {
+        state = defaultState();
+        state.started = true;
+        saveState();
+        els.titleScreen.classList.add("hidden");
+        render();
+      };
+      els.btnResumeGame.onclick = () => {
+        els.titleScreen.classList.add("hidden");
+        render();
+      };
+
+      // Pre-render first backdrop behind title splash
+      setBackdrop("rooftop_evening", "normal", false);
+      setPortrait("narrator");
+    })();
+  </script>
+</body>
+</html>
