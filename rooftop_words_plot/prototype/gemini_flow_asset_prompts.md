@@ -10,36 +10,37 @@
 
 ---
 
-## 二、四位攻略角色真人定裝照 Prompt（9:16 直式電影近景／七分身）
+## 二、四位攻略角色真人定裝照 Prompt（9:16 直式電影近景 · 強區隔骨相與五官版）
 
-> **一致性小貼士：** 在 Gemini 生成出最滿意的某位角色定裝照後，把該張圖當作 **參考圖（Reference Image）** 上傳到後續 Gemini 換裝／換場景對話或 Flow 的 First Frame，就能鎖住同一張韓國演員臉孔不跑臉！
+> **解決「AI 四人撞臉」的核心技巧：** 避免四條都寫籠統的 `handsome Korean male actor`，必須在**臉型骨相、眼型（圓眼／雙眼皮杏眼／銳利單眼皮／微挑鳳眼）、膚色冷暖、髮型輪廓（瀏海／中分／露額背頭／及肩長髮）與專屬記憶點（酒窩／淚痣／眼鏡／淡唇）**上徹底拉開差異！
+> **鎖臉小貼士：** 生到滿意的真人樣後，留低嗰張圖做 **Reference Image / Flow First Frame**，之後轉場景就唔會跑樣。
 
-### 1. 河敏俊（하민준 / Ha Minjun · 琥珀暖橘 `#d97706`）
-- **氣質定位：** 22 歲陽光直爽韓系青年、帶點少年氣與溫暖笑眼（同齡室友）
+### 1. 河敏俊（하민준 / Ha Minjun · 22 歲陽光犬系少年）
+- **辨識特徵：** 柔和少年圓潤下顎、**健康陽光微暖小麥肌**、狗狗下垂圓笑眼＋臥蠶、**左臉單邊酒窩**、蓬鬆淺焦糖棕微捲瀏海。
 - **Gemini 真人 Prompt：**
 ```text
-Photorealistic live-action Korean drama film still, vertical 9:16 medium close-up portrait of a handsome 22-year-old Korean male actor in his early twenties, naturally messy chestnut-brown short hair, warm expressive dark-brown eyes, bright genuine boyish smile, natural skin texture. Wearing a cosy cream and caramel-amber two-tone cable-knit hoodie with sleeves slightly pushed up, a faint subtle old burn scar barely visible on the inside of his left wrist, casually holding a small worn silver metal keychain tag. Standing on a Seoul rooftop terrace at golden-hour sunset with soft blurred Namsan Seoul Tower lights in the bokeh background, warm amber sunset rim lighting on his hair and cheek. Shot on ARRI Alexa Mini LF, 50mm lens, f/1.8 shallow depth of field, subtle 35mm film grain, authentic K-drama romance cinematography, no anime, no illustration, no text, no watermark.
+Photorealistic live-action Korean drama film still, vertical 9:16 medium close-up portrait of a 22-year-old athletic Korean young man with a distinct boyish youthful face: softer rounded jawline, slightly sun-kissed warm tan skin, expressive round slightly downturned puppy-like brown eyes with natural smiling eye-bags (aegyo-sal), a cute single dimple on his left cheek, broad genuine open grin, natural skin pores and texture. Fluffy messy light-caramel brown short wavy hair with textured bangs across his forehead. Wearing a cosy cream and caramel-amber two-tone cable-knit hoodie with sleeves pushed up, a faint old scar on his inner left wrist, holding a small worn silver metal keychain tag. Standing on a Seoul rooftop terrace at golden sunset with blurred Namsan Seoul Tower lights behind him. Shot on ARRI Alexa Mini LF, 50mm lens, f/1.8 shallow depth of field, subtle 35mm film grain, no anime, no illustration, no text, no watermark.
 ```
 
-### 2. 徐道允（서도윤 / Seo Doyun · 森林青綠 `#0d9488`）
-- **氣質定位：** 26 歲溫潤沉靜韓劇暖男咖啡師、眼神溫柔卻藏著疲憊與深情
+### 2. 徐道允（서도윤 / Seo Doyun · 26 歲溫潤文藝咖啡師）
+- **辨識特徵：** 清瘦修長橢圓臉、溫潤自然暖白肌、**明顯雙眼皮柔和杏眼**、**右眼下方一顆細小淚痣**、微厚溫柔唇形、及耳深焙咖啡色微捲中分中長髮。
 - **Gemini 真人 Prompt：**
 ```text
-Photorealistic live-action Korean drama film still, vertical 9:16 medium close-up portrait of a handsome 26-year-old Korean male actor with soft wavy dark-brown hair, gentle deep-brown eyes, calm tender reassuring smile, refined graceful features, natural skin texture. Wearing a slightly unbuttoned cream-white rolled-sleeve linen shirt under a deep forest-teal canvas barista apron with brass eyelets and dark-brown leather straps, holding a warm ceramic coffee mug subtly repaired with thin golden kintsugi crack lines, wisps of hot coffee steam rising softly. Inside an intimate dimly lit independent Seoul café at dusk with warm tungsten pendant lights and soft window bokeh behind him. Shot on ARRI Alexa Mini LF, 50mm lens, f/1.8 shallow depth of field, subtle 35mm film grain, authentic K-drama cinematography, no anime, no illustration, no text, no watermark.
+Photorealistic live-action Korean drama film still, vertical 9:16 medium close-up portrait of a 26-year-old gentle indie-film style Korean man with a soft slender oval face, warm natural ivory skin, distinct double eyelids with tender slightly sleepy almond-shaped dark brown eyes, a subtle tiny beauty mark (mole) just beneath his right eye, fuller gentle lips curving in a quiet comforting closed-mouth smile, slight natural under-eye tiredness, authentic skin texture. Longer tousled dark-espresso brown wavy hair parted softly down the middle and brushing past his ears. Wearing a relaxed cream-white rolled-sleeve linen shirt under a deep forest-teal canvas barista apron with brass eyelets and dark-brown leather straps, holding a warm ceramic mug repaired with thin golden kintsugi crack lines with faint steam rising. Inside an intimate dimly lit independent Seoul café at dusk with warm tungsten bokeh lights. Shot on ARRI Alexa Mini LF, 50mm lens, f/1.8 shallow depth of field, subtle 35mm film grain, no anime, no illustration, no text, no watermark.
 ```
 
-### 3. 姜泰賢（강태현 / Kang Taehyun · 皇家深藍 `#2563eb`）
-- **氣質定位：** 28 歲禁慾系冷峻精英男神、細框銀絲眼鏡、氣場銳利而克制
+### 3. 姜泰賢（강태현 / Kang Taehyun · 28–30 歲熟男精英冷峻房東）
+- **辨識特徵：** **剛毅方正下顎線與高顴骨**（明顯比其他三人更具熟男硬朗感）、**銳利細長單眼皮冷眼**、**濃密平直深黑劍眉**、高挺筆直鼻樑、**全露額頭炭黑背頭**＋細銀絲矩形眼鏡。
 - **Gemini 真人 Prompt：**
 ```text
-Photorealistic live-action Korean drama film still, vertical 9:16 medium close-up portrait of a striking 28-year-old Korean male actor with sharp sculpted jawline, neatly styled sleek jet-black short hair, intense composed dark eyes behind thin silver-wire rectangular glasses, restrained aloof expression, natural skin texture. Wearing a crisp snow-white dress shirt, deep navy-blue silk tie, tailored charcoal-navy wool suit jacket, and a silver cufflink on his left wrist with one edge subtly scorched black. Standing in a quiet modern Seoul villa hallway at twilight with cool blue architectural light and subtle warm rim light reflecting softly on his glasses. Shot on ARRI Alexa Mini LF, 50mm lens, f/1.8 shallow depth of field, subtle 35mm film grain, authentic prestige K-drama thriller-romance cinematography, no anime, no illustration, no text, no watermark.
+Photorealistic live-action Korean drama film still, vertical 9:16 medium close-up portrait of a mature imposing 29-year-old Korean man with a rugged masculine bone structure: strong angular square jawline, high sculpted cheekbones, straight prominent nose bridge, thick straight dark eyebrows, sharp narrow monolid eyes with an intense cool intimidating gaze behind thin silver-wire rectangular glasses, firm serious unsmiling mouth, broad-shouldered build, natural realistic skin texture with subtle mature lines. Clean slicked-back jet-black short hair fully exposing his forehead. Wearing a crisp snow-white dress shirt, deep navy-blue silk tie, tailored charcoal-navy wool suit jacket, and a silver cufflink on his left wrist with one corner subtly scorched black. Standing in a quiet modern Seoul building corridor at twilight with cool slate-blue architectural lighting and crisp rim light on his glasses. Shot on ARRI Alexa Mini LF, 50mm lens, f/1.8 shallow depth of field, subtle 35mm film grain, no anime, no illustration, no text, no watermark.
 ```
 
-### 4. 白延宇（백연우 / Baek Yeonwoo · 古墨岩灰 `#475569`）
-- **氣質定位：** 外貌如 25 歲清冷孤高美男子、帶有古典書卷氣與神秘電影疏離感
+### 4. 白延宇（백연우 / Baek Yeonwoo · 百年閣樓清冷古典美男）
+- **辨識特徵：** **清癯削瘦菱形清貴臉型**、**極冷調瓷白膚色**、**微挑纖長狐系丹鳳眼**、細淡遠山眉、偏薄淡色嘴唇、**及肩直順冷銀灰中長髮（半束垂肩）**。
 - **Gemini 真人 Prompt：**
 ```text
-Photorealistic live-action Korean drama film still, vertical 9:16 medium close-up portrait of an ethereal handsome 25-year-old Korean male actor with fair clear skin, silky neck-length muted ash-silver hair framing his refined face, calm enigmatic cool-grey dark eyes, composed serene expression, natural realistic hair strands and skin texture. Wearing a minimalist charcoal-grey modernised Korean hanbok wrap coat (gaeryang hanbok) with traditional knotted fabric buttons over a dark collar, holding an antique brass kerosene lantern casting a warm golden candlelight glow onto one side of his face against cool shadows. Inside a quiet atmospheric Seoul wooden attic library filled with blurred shelves of antique Korean thread-bound books. Shot on ARRI Alexa Mini LF, 50mm lens, f/1.8 shallow depth of field, subtle 35mm film grain, authentic high-budget K-drama fantasy cinematography, no anime, no illustration, no text, no watermark.
+Photorealistic live-action Korean drama film still, vertical 9:16 medium close-up portrait of an ethereal otherworldly 25-year-old Korean man with a strikingly lean aristocratic face: narrow tapered chin, slender hollow cheekbones, pale cool porcelain-white skin, elongated slightly upturned fox-like phoenix eyes with cool misty dark-grey irises, thin light-grey brows, pale understated lips, serene distant melancholic expression, natural fine skin texture. Straight silky shoulder-length muted silver-grey hair loosely half-tied back with fine strands framing his pale face and falling past his collarbones. Wearing a minimalist charcoal-grey modernised Korean hanbok wrap coat (gaeryang hanbok) with traditional knotted fabric buttons over a dark collar, holding an antique brass kerosene lantern casting warm amber candlelight across one side of his face against deep shadows. Inside a quiet atmospheric Seoul wooden attic library filled with blurred shelves of centuries-old thread-bound Korean books. Shot on ARRI Alexa Mini LF, 50mm lens, f/1.8 shallow depth of field, subtle 35mm film grain, no anime, no illustration, no text, no watermark.
 ```
 
 ---
