@@ -959,6 +959,35 @@
       cursor: pointer;
     }
     .tiny-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .tiny-btn.active {
+      background: rgba(229, 147, 58, 0.22);
+      border-color: rgba(229, 147, 58, 0.55);
+      color: #ffd59e;
+    }
+
+    .audio-toast {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 56px;
+      z-index: 35;
+      background: rgba(20, 23, 30, 0.94);
+      border: 1px solid rgba(229, 147, 58, 0.45);
+      color: #f6e4c8;
+      font-size: 11.5px;
+      line-height: 1.48;
+      padding: 8px 12px;
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .audio-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -1027,6 +1056,7 @@
 
     <!-- Bottom Frosted Interactive Dialogue Sheet -->
     <section class="dialogue-sheet" id="dialogueSheet" aria-live="polite"></section>
+    <div class="audio-toast" id="audioToast" role="status" aria-live="polite"></div>
 
     <!-- Floating Gloss Popover -->
     <div class="gloss-popover" id="glossPopover" role="dialog" aria-label="生字即時註解">
@@ -2871,6 +2901,7 @@
           bookmarks: {}, // key -> true
           langMode: "both", // both | zh | en | off
           speechRate: 1.0,
+          autoSpeak: true,
           gmMode: false,
           notebookTab: "vocab"
         };
@@ -2910,17 +2941,114 @@
         return (text || "").replace(/\[\[([^\]]+)\]\]/g, "$1");
       }
 
-      function speakKorean(text) {
-        if (!("speechSynthesis" in window)) return;
-        const clean = stripGloss(text).replace(/[「」『』]/g, "");
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = "ko-KR";
-        utter.rate = state.speechRate;
-        const voices = window.speechSynthesis.getVoices();
-        const koVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ko"));
-        if (koVoice) utter.voice = koVoice;
-        window.speechSynthesis.speak(utter);
+      const SPEAKER_PITCH = {
+        minjun: 1.06,
+        doyun: 0.96,
+        taehyun: 0.86,
+        yeonwoo: 0.8
+      };
+      let cachedVoices = [];
+      let activeUtterance = null;
+      let lastAutoSpokenKey = "";
+      let toastTimer = null;
+      let ttsWarnedOnce = false;
+
+      function refreshVoices() {
+        try {
+          if ("speechSynthesis" in window) {
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+          }
+        } catch {}
+      }
+      try {
+        if ("speechSynthesis" in window) {
+          refreshVoices();
+          window.speechSynthesis.onvoiceschanged = refreshVoices;
+        }
+      } catch {}
+
+      function showAudioToast(msg, ms = 4200) {
+        if (!els || !els.audioToast) return;
+        els.audioToast.textContent = msg;
+        els.audioToast.classList.add("visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.audioToast.classList.remove("visible");
+        }, ms);
+      }
+
+      function speakKorean(text, speakerId = null, isManual = false) {
+        try {
+          const synth = window.speechSynthesis;
+          if (!synth || typeof SpeechSynthesisUtterance === "undefined") {
+            if (isManual || !ttsWarnedOnce) {
+              ttsWarnedOnce = true;
+              showAudioToast("🔇 目前預覽環境未支援瀏覽器語音（Web Speech），正式版將改用內嵌真人／AI 韓語配音檔。");
+            }
+            return;
+          }
+
+          const clean = stripGloss(text).replace(/[「」『』]/g, "").trim();
+          if (!clean) return;
+
+          refreshVoices();
+          const voices = cachedVoices.length ? cachedVoices : synth.getVoices() || [];
+          const koVoice =
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ko") && /male|hyun|in|bong|yuna|google/i.test(v.name || "")) ||
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ko"));
+
+          const runSpeak = () => {
+            const utter = new SpeechSynthesisUtterance(clean);
+            utter.lang = "ko-KR";
+            utter.rate = state.speechRate;
+            if (speakerId && SPEAKER_PITCH[speakerId]) utter.pitch = SPEAKER_PITCH[speakerId];
+            if (koVoice) utter.voice = koVoice;
+
+            let started = false;
+            utter.onstart = () => {
+              started = true;
+            };
+            utter.onerror = (ev) => {
+              if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
+              if (isManual || !ttsWarnedOnce) {
+                ttsWarnedOnce = true;
+                showAudioToast("🔇 無法播放系統韓語語音（預覽視窗可能封鎖語音或裝置未裝韓語語音包）；正式版會直接內嵌配音檔。");
+              }
+            };
+
+            activeUtterance = utter;
+            if (synth.paused) synth.resume();
+            synth.speak(utter);
+
+            if (isManual) {
+              setTimeout(() => {
+                if (!started && !synth.speaking && !ttsWarnedOnce) {
+                  ttsWarnedOnce = true;
+                  showAudioToast("🔇 此預覽框架似乎封鎖了瀏覽器語音或未安裝韓語語音包（本機瀏覽器開啟可發聲，正式版將改用內嵌 MP3 配音）。");
+                }
+              }, 900);
+            }
+          };
+
+          if (synth.speaking || synth.pending) {
+            synth.cancel();
+            setTimeout(runSpeak, 45);
+          } else {
+            runSpeak();
+          }
+        } catch {
+          if (isManual || !ttsWarnedOnce) {
+            ttsWarnedOnce = true;
+            showAudioToast("🔇 目前預覽視窗限制了語音播放，正式版將使用內嵌韓語配音檔。");
+          }
+        }
+      }
+
+      function maybeAutoSpeak(key, text, speakerId) {
+        if (!state.autoSpeak || !state.started) return;
+        if (lastAutoSpokenKey === key) return;
+        lastAutoSpokenKey = key;
+        speakKorean(text, speakerId, false);
       }
 
       function renderGlossHtml(text) {
@@ -3023,6 +3151,7 @@
         portraitKoName: $("portraitKoName"),
         portraitRole: $("portraitRole"),
         dialogueSheet: $("dialogueSheet"),
+        audioToast: $("audioToast"),
         glossPopover: $("glossPopover"),
         glossTerm: $("glossTerm"),
         glossBase: $("glossBase"),
@@ -3179,8 +3308,12 @@
           if (activeAsset.type === "video") {
             els.portraitCustomImg.classList.remove("active");
             if (els.portraitCustomVid.src !== activeAsset.url) els.portraitCustomVid.src = activeAsset.url;
+            els.portraitCustomVid.muted = false;
             els.portraitCustomVid.classList.add("active");
-            els.portraitCustomVid.play().catch(() => {});
+            els.portraitCustomVid.play().catch(() => {
+              els.portraitCustomVid.muted = true;
+              els.portraitCustomVid.play().catch(() => {});
+            });
           } else {
             els.portraitCustomVid.classList.remove("active");
             if (els.portraitCustomImg.dataset.currentSrc !== activeAsset.url) {
@@ -3323,6 +3456,7 @@
                 <span class="register-chip">${char.register}</span>
               </div>
               <div class="audio-controls">
+                <button class="tiny-btn ${state.autoSpeak ? "active" : ""}" id="btnAutoSpeak" title="切換自動朗讀">${state.autoSpeak ? "自動開" : "自動關"}</button>
                 <button class="tiny-btn" id="btnSpeakLine">🔊 朗讀</button>
               </div>
             </div>
@@ -3333,7 +3467,14 @@
               <button class="primary-btn" id="btnNextTurn">${state.turnIdx + 1 < turns.length ? "下一句 →" : "進入韓語抉擇 →"}</button>
             </div>
           `;
-          $("btnSpeakLine").onclick = () => speakKorean(turn.ko);
+          $("btnAutoSpeak").onclick = () => {
+            state.autoSpeak = !state.autoSpeak;
+            saveState();
+            if (state.autoSpeak) speakKorean(turn.ko, turn.speaker, true);
+            render();
+          };
+          $("btnSpeakLine").onclick = () => speakKorean(turn.ko, turn.speaker, true);
+          maybeAutoSpeak(`dlg:${sc.id}:${state.activeLi || "main"}:${state.turnIdx}`, turn.ko, turn.speaker);
           $("btnNextTurn").onclick = () => {
             if (state.turnIdx + 1 < turns.length) {
               state.turnIdx += 1;
@@ -3403,7 +3544,8 @@
               <button class="primary-btn" id="btnAfterReaction">檢視本課重點 →</button>
             </div>
           `;
-          $("btnSpeakReaction").onclick = () => speakKorean(r.ko);
+          $("btnSpeakReaction").onclick = () => speakKorean(r.ko, r.speaker, true);
+          maybeAutoSpeak(`react:${sc.id}:${state.choiceCounter}:${r.speaker}`, r.ko, r.speaker);
           $("btnAfterReaction").onclick = () => {
             state.pendingMilestone = null;
             if (sc.kind === "beat" && sc.flashback && !r.flashbackShown) {
@@ -3434,7 +3576,7 @@
               <button class="primary-btn" id="btnFbNext">檢視本課重點 →</button>
             </div>
           `;
-          speakKorean(fb.ko);
+          maybeAutoSpeak(`fb:${fb.id}`, fb.ko, fb.li);
           $("btnFbNext").onclick = () => {
             setBackdrop(sc.bg, "normal", false);
             openRecapModal(state.pendingLesson);
@@ -3510,7 +3652,8 @@
               <button class="primary-btn" id="btnCbChoice">開口回應 →</button>
             </div>
           `;
-          $("btnSpeakCb").onclick = () => speakKorean(cb.setupKo);
+          $("btnSpeakCb").onclick = () => speakKorean(cb.setupKo, cb.setupSpeaker, true);
+          maybeAutoSpeak(`cb:${cb.id}:setup`, cb.setupKo, cb.setupSpeaker);
           $("btnCbChoice").onclick = () => {
             state.phase = "callback_choice";
             saveState();
@@ -3602,7 +3745,8 @@
               <button class="primary-btn" id="btnCbDone">繼續旅程 →</button>
             </div>
           `;
-          $("btnSpeakCbR").onclick = () => speakKorean(r.ko);
+          $("btnSpeakCbR").onclick = () => speakKorean(r.ko, r.speaker, true);
+          maybeAutoSpeak(`cb:${state.activeCallback ? state.activeCallback.id : "x"}:react:${r.isCorrect}`, r.ko, r.speaker);
           $("btnCbDone").onclick = () => {
             state.activeCallback = null;
             advanceAfterLessonOrScene();
@@ -3783,7 +3927,7 @@
 
       function bindStudyCardActions(container) {
         container.querySelectorAll("[data-speak]").forEach((btn) => {
-          btn.onclick = () => speakKorean(btn.dataset.speak);
+          btn.onclick = () => speakKorean(btn.dataset.speak, null, true);
         });
         container.querySelectorAll("[data-star]").forEach((btn) => {
           btn.onclick = () => {
@@ -3992,7 +4136,7 @@
         els.glossZh.textContent = entry.zh;
         els.glossEn.textContent = entry.en;
         els.glossNote.textContent = entry.note || "";
-        els.glossSpeakBtn.onclick = () => speakKorean(word);
+        els.glossSpeakBtn.onclick = () => speakKorean(word, null, true);
         els.glossPopover.classList.add("open");
       }
 
@@ -4057,11 +4201,13 @@
       els.btnStartGame.onclick = () => {
         state = defaultState();
         state.started = true;
+        lastAutoSpokenKey = "";
         saveState();
         els.titleScreen.classList.add("hidden");
         render();
       };
       els.btnResumeGame.onclick = () => {
+        lastAutoSpokenKey = "";
         els.titleScreen.classList.add("hidden");
         render();
       };
