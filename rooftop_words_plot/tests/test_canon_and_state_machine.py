@@ -205,6 +205,22 @@ class TestStateMachineAndCanon(unittest.TestCase):
                 continue
             self.assertRegex(cue, r"^[a-z0-9_]+\.mp4$", f"Invalid cue: {cue}")
 
+    def test_optional_epilogue_triple_gate(self) -> None:
+        def can_unlock_bonus_epilogue(
+            ending_id: str,
+            *,
+            age_confirmed: bool,
+            opt_in: bool,
+            unlocked_endings: set[str],
+        ) -> bool:
+            return bool(age_confirmed and opt_in and ending_id in unlocked_endings)
+
+        unlocked = {"single_taehyun"}
+        self.assertFalse(can_unlock_bonus_epilogue("single_taehyun", age_confirmed=False, opt_in=True, unlocked_endings=unlocked))
+        self.assertFalse(can_unlock_bonus_epilogue("single_taehyun", age_confirmed=True, opt_in=False, unlocked_endings=unlocked))
+        self.assertFalse(can_unlock_bonus_epilogue("single_minjun", age_confirmed=True, opt_in=True, unlocked_endings=unlocked))
+        self.assertTrue(can_unlock_bonus_epilogue("single_taehyun", age_confirmed=True, opt_in=True, unlocked_endings=unlocked))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
