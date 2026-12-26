@@ -99,7 +99,7 @@
       background: linear-gradient(180deg, #181a24 0%, #2c2623 48%, #3c2f24 76%, #141214 100%);
     }
     .stage-backdrop.mood-flashback {
-      filter: grayscale(0.88) contrast(1.12) brightness(0.76);
+      filter: saturate(0.35) contrast(1.08) brightness(0.84);
     }
 
     .stage-video, .stage-bg-img {
@@ -108,11 +108,44 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
       display: none;
+      will-change: transform, opacity;
     }
-    .stage-video.active, .stage-bg-img.active { display: block; }
+    .stage-video.active, .stage-bg-img.active {
+      display: block;
+    }
+    .stage-bg-img.active {
+      animation: kenBurnsSlow 18s ease-in-out infinite alternate;
+    }
+    .stage-bg-img.active.prop-closeup {
+      animation: propPushIn 12s ease-out forwards;
+    }
+    @keyframes kenBurnsSlow {
+      0% { transform: scale(1.0) translate3d(0, 0, 0); }
+      100% { transform: scale(1.055) translate3d(0, -1.2%, 0); }
+    }
+    @keyframes propPushIn {
+      0% { transform: scale(1.02); }
+      100% { transform: scale(1.1); }
+    }
 
-    /* Subtle atmospheric Seoul skyline / rain overlay */
+    /* Cinematic readability scrim over real photography */
+    .stage-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 12, 18, 0.56) 0%,
+        rgba(10, 12, 18, 0.08) 22%,
+        rgba(10, 12, 18, 0.14) 56%,
+        rgba(10, 12, 18, 0.72) 100%
+      );
+    }
+
+    /* Subtle atmospheric Seoul skyline fallback SVG (hidden once real 9:16 photo loads) */
     .scenery-svg {
       position: absolute;
       inset: 0;
@@ -120,6 +153,10 @@
       height: 100%;
       pointer-events: none;
       opacity: 0.88;
+      transition: opacity 0.45s ease;
+    }
+    .stage-backdrop.has-photo .scenery-svg {
+      opacity: 0;
     }
 
     .rain-overlay {
@@ -127,6 +164,7 @@
       inset: 0;
       pointer-events: none;
       opacity: 0;
+      z-index: 2;
       transition: opacity 0.5s ease;
       background-image: repeating-linear-gradient(
         104deg,
@@ -149,7 +187,7 @@
       inset: 0;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.78) 100%);
+      background: radial-gradient(circle at center, transparent 32%, rgba(0, 0, 0, 0.82) 100%);
       transition: opacity 0.45s ease;
       z-index: 3;
     }
@@ -274,6 +312,45 @@
       25% { transform: translateX(-6px); }
       50% { transform: translateX(6px); }
       75% { transform: translateX(-3px); }
+    }
+
+    /* Full-bleed 9:16 live-action cinema mode when real actor photo/MP4 is loaded */
+    .portrait-stage.cinema-fullbleed {
+      position: static;
+      padding: 0;
+    }
+    .portrait-stage.cinema-fullbleed .portrait-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .portrait-stage.cinema-fullbleed .portrait-custom-img,
+    .portrait-stage.cinema-fullbleed .portrait-custom-vid {
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      object-position: center 18%;
+    }
+    .portrait-stage.cinema-fullbleed .portrait-custom-img.active {
+      animation: kenBurnsSlow 16s ease-in-out infinite alternate;
+    }
+    .portrait-stage.cinema-fullbleed::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 12, 18, 0.5) 0%,
+        rgba(10, 12, 18, 0) 20%,
+        rgba(10, 12, 18, 0.1) 52%,
+        rgba(10, 12, 18, 0.78) 100%
+      );
     }
 
     .portrait-custom-img, .portrait-custom-vid {
@@ -773,7 +850,7 @@
       position: absolute;
       inset: 0;
       z-index: 50;
-      background: linear-gradient(180deg, rgba(16, 20, 30, 0.45) 0%, rgba(16, 20, 30, 0.88) 58%, #12151c 100%);
+      background: linear-gradient(180deg, rgba(12, 16, 26, 0.16) 0%, rgba(12, 16, 26, 0.52) 48%, rgba(14, 17, 24, 0.94) 76%, #11141b 100%);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -893,6 +970,7 @@
         <line x1="0" y1="452" x2="360" y2="452" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
         <path d="M0 455 L360 455 L360 640 L0 640 Z" fill="rgba(14,16,22,0.52)" />
       </svg>
+      <div class="stage-scrim" aria-hidden="true"></div>
       <div class="rain-overlay" id="rainOverlay"></div>
     </div>
     <div class="flashback-vignette" id="flashbackVignette"></div>
@@ -907,7 +985,7 @@
         <button class="icon-btn" id="btnLang" title="切換字幕語言">繁+EN</button>
         <button class="icon-btn" id="btnSpeed" title="切換語速">1.0x</button>
         <button class="icon-btn" id="btnNotebook" title="學習紀錄冊（生字／文法）">紀錄 <span class="badge-dot" id="notebookCount">0</span></button>
-        <button class="icon-btn" id="btnAssets" title="套用自製立繪或 9:16 影片">素材</button>
+        <button class="icon-btn" id="btnAssets" title="套用真人角色劇照或 9:16 影片">素材</button>
         <button class="icon-btn" id="btnGM" title="切換 GM 除錯檢視">GM</button>
       </div>
     </header>
@@ -926,7 +1004,7 @@
           <div class="portrait-meta">
             <div class="portrait-ko-name" id="portraitKoName">하민준</div>
             <div class="portrait-role" id="portraitRole">河敏俊 · 同齡室友</div>
-            <div class="portrait-hint-chip" id="portraitHintChip">點右上「素材」可即時套用 Gemini 立繪 / 9:16 MP4</div>
+            <div class="portrait-hint-chip" id="portraitHintChip">放進 assets/ 或點「素材」即切換全螢幕 9:16 真人劇照／影片</div>
           </div>
         </div>
       </div>
@@ -1714,6 +1792,7 @@
             {
               speaker: "minjun",
               preset: "shock",
+              propImg: "assets/prop_burnt_ramen_cup.jpg",
               cue: "act1_b02_minjun_burnt_ramen.mp4",
               ko: "악! 망했어! 아까 [[라면]]을 끓였는데 냄비가 다 탔어! 우리 그냥 아래층 카페에 [[갈까]]?",
               zh: "啊！完蛋了！剛才煮拉麵結果鍋子整個燒焦！我們乾脆去樓下咖啡館好不好？",
@@ -1722,6 +1801,7 @@
             {
               speaker: "yeonwoo",
               preset: "idle",
+              propImg: "assets/prop_burnt_ramen_cup.jpg",
               cue: "act1_b02_yeonwoo_ramen_tragedy.mp4",
               ko: "[[라면]]은 [[비극]]이다. 곡물의 슬픔이다.",
               zh: "泡麵是悲劇。是穀物的哀傷。",
@@ -2322,6 +2402,7 @@
           flashback: {
             id: "FB-M1",
             li: "minjun",
+            propImg: "assets/prop_fb_m1_keychain_scar.jpg",
             triggerZh: "回程行經巷口超商外，一輛外送電單車／機車驟然從轉角竄出。河敏俊本能將你一把拉進懷裡——連帽毛衣袖口滑落，你指尖觸及一枚磨損的銀色識別牌鑰匙圈與左手腕內側的淡白灼傷舊疤。午後街聲忽然抽空，世界褪成灰白柔焦……",
             triggerEn: "Outside the alley convenience shop, Minjun yanks you clear of a swerving scooter. Your fingers brush a worn silver tag keychain and a faint burn scar inside his left wrist. Street noise drains away into monochrome...",
             ko: "「…절대 혼자 두지… 약속했잖아…」",
@@ -2917,6 +2998,7 @@
         btnAssets: $("btnAssets"),
         btnGM: $("btnGM"),
         gmCueBanner: $("gmCueBanner"),
+        portraitStage: $("portraitStage"),
         portraitFrame: $("portraitFrame"),
         portraitCustomImg: $("portraitCustomImg"),
         portraitCustomVid: $("portraitCustomVid"),
@@ -2955,6 +3037,40 @@
         btnResumeGame: $("btnResumeGame")
       };
 
+      const BUILT_IN_BG_ASSETS = {
+        rooftop_morning: "assets/bg_rooftop_morning.jpg",
+        rooftop_evening: "assets/bg_rooftop_evening.jpg",
+        cafe_teum: "assets/bg_cafe_teum.jpg",
+        huam_market: "assets/bg_huam_market.jpg",
+        monsoon_night: "assets/bg_monsoon_night.jpg",
+        attic_library: "assets/bg_attic_library.jpg"
+      };
+
+      const BUILT_IN_CHAR_CANDIDATES = {
+        minjun: ["assets/minjun_base.jpg", "assets/minjun_base.png", "assets/minjun_base.webp"],
+        doyun: ["assets/doyun_base.jpg", "assets/doyun_base.png", "assets/doyun_base.webp"],
+        taehyun: ["assets/taehyun_base.jpg", "assets/taehyun_base.png", "assets/taehyun_base.webp"],
+        yeonwoo: ["assets/yeonwoo_base.jpg", "assets/yeonwoo_base.png", "assets/yeonwoo_base.webp"]
+      };
+
+      const discoveredCharAssets = {};
+
+      function probeBuiltInCharacters() {
+        Object.entries(BUILT_IN_CHAR_CANDIDATES).forEach(([id, paths]) => {
+          const tryIdx = (idx) => {
+            if (idx >= paths.length || discoveredCharAssets[id]) return;
+            const probe = new Image();
+            probe.onload = () => {
+              discoveredCharAssets[id] = { url: paths[idx], type: "image", builtIn: true };
+              if (els.titleScreen.classList.contains("hidden")) render();
+            };
+            probe.onerror = () => tryIdx(idx + 1);
+            probe.src = paths[idx];
+          };
+          tryIdx(0);
+        });
+      }
+
       function getCurrentScene() {
         return SCENES[state.sceneIdx] || SCENES[SCENES.length - 1];
       }
@@ -2976,56 +3092,90 @@
         return `<span class="bond-petals" title="${info.label}">${dots}</span>`;
       }
 
-      function setBackdrop(bgKey, mood = "normal", rain = false) {
-        els.stageBackdrop.className = `stage-backdrop bg-${bgKey} ${mood === "flashback" ? "mood-flashback" : ""}`;
+      function setBackdrop(bgKey, mood = "normal", rain = false, overrideImg = null) {
+        const isFlashback = mood === "flashback";
+        const hadPhoto = els.stageBackdrop.classList.contains("has-photo");
+        els.stageBackdrop.className = `stage-backdrop bg-${bgKey}${isFlashback ? " mood-flashback" : ""}${hadPhoto ? " has-photo" : ""}`;
         els.rainOverlay.classList.toggle("active", Boolean(rain));
-        els.flashbackVignette.classList.toggle("active", mood === "flashback");
+        els.flashbackVignette.classList.toggle("active", isFlashback);
 
-        const bgAsset = customAssets.bg;
-        if (bgAsset) {
-          if (bgAsset.type === "video") {
-            els.stageBgImg.classList.remove("active");
-            els.stageVideo.src = bgAsset.url;
-            els.stageVideo.classList.add("active");
-            els.stageVideo.play().catch(() => {});
-          } else {
-            els.stageVideo.classList.remove("active");
-            els.stageBgImg.src = bgAsset.url;
+        const isProp = Boolean(overrideImg);
+        els.stageBgImg.classList.toggle("prop-closeup", isProp);
+
+        // Priority: 1. Dedicated prop close-up -> 2. User-uploaded bg override -> 3. Built-in assets/bg_*.jpg
+        const bgAsset = !isProp ? customAssets.bg : null;
+        if (bgAsset && bgAsset.type === "video") {
+          els.stageBgImg.classList.remove("active");
+          if (els.stageVideo.src !== bgAsset.url) els.stageVideo.src = bgAsset.url;
+          els.stageVideo.classList.add("active");
+          els.stageBackdrop.classList.add("has-photo");
+          els.stageVideo.play().catch(() => {});
+          return;
+        }
+
+        els.stageVideo.classList.remove("active");
+        const imgSrc = overrideImg || (bgAsset ? bgAsset.url : BUILT_IN_BG_ASSETS[bgKey]);
+        if (imgSrc) {
+          if (els.stageBgImg.dataset.currentSrc === imgSrc && els.stageBgImg.complete && els.stageBgImg.naturalWidth > 0) {
             els.stageBgImg.classList.add("active");
+            els.stageBackdrop.classList.add("has-photo");
+          } else {
+            els.stageBgImg.dataset.currentSrc = imgSrc;
+            els.stageBgImg.onload = () => {
+              if (els.stageBgImg.dataset.currentSrc !== imgSrc) return;
+              els.stageBgImg.classList.add("active");
+              els.stageBackdrop.classList.add("has-photo");
+            };
+            els.stageBgImg.onerror = () => {
+              if (els.stageBgImg.dataset.currentSrc !== imgSrc) return;
+              els.stageBgImg.classList.remove("active");
+              els.stageBackdrop.classList.remove("has-photo");
+            };
+            els.stageBgImg.src = imgSrc;
           }
         } else {
+          els.stageBgImg.dataset.currentSrc = "";
           els.stageBgImg.classList.remove("active");
-          els.stageVideo.classList.remove("active");
+          els.stageBackdrop.classList.remove("has-photo");
         }
       }
 
-      function setPortrait(speakerId, preset = "warm") {
+      function setPortrait(speakerId, preset = "warm", options = {}) {
         const char = CHARACTERS[speakerId];
         els.portraitFrame.classList.remove("preset-shock", "anim-enter");
         void els.portraitFrame.offsetWidth;
         if (preset === "shock") els.portraitFrame.classList.add("preset-shock");
         else els.portraitFrame.classList.add("anim-enter");
 
-        if (!char || speakerId === "narrator") {
+        // Dedicated prop close-up shots (e.g. B02 burnt ramen, B03 FB-M1 keychain/scar) own the full 9:16 cinema frame
+        if (options.propCloseup || !char || speakerId === "narrator") {
+          els.portraitStage.classList.remove("cinema-fullbleed");
           els.portraitFrame.style.opacity = "0";
+          els.portraitCustomImg.classList.remove("active");
+          els.portraitCustomVid.classList.remove("active");
           return;
         }
         els.portraitFrame.style.opacity = "1";
 
-        const custom = customAssets[speakerId];
-        if (custom) {
+        const activeAsset = customAssets[speakerId] || discoveredCharAssets[speakerId];
+        if (activeAsset) {
+          els.portraitStage.classList.add("cinema-fullbleed");
           els.portraitPlaceholder.classList.add("hidden");
-          if (custom.type === "video") {
+          if (activeAsset.type === "video") {
             els.portraitCustomImg.classList.remove("active");
-            if (els.portraitCustomVid.src !== custom.url) els.portraitCustomVid.src = custom.url;
+            if (els.portraitCustomVid.src !== activeAsset.url) els.portraitCustomVid.src = activeAsset.url;
             els.portraitCustomVid.classList.add("active");
             els.portraitCustomVid.play().catch(() => {});
           } else {
             els.portraitCustomVid.classList.remove("active");
-            els.portraitCustomImg.src = custom.url;
+            if (els.portraitCustomImg.dataset.currentSrc !== activeAsset.url) {
+              els.portraitCustomImg.dataset.currentSrc = activeAsset.url;
+              els.portraitCustomImg.src = activeAsset.url;
+            }
             els.portraitCustomImg.classList.add("active");
           }
         } else {
+          els.portraitStage.classList.remove("cinema-fullbleed");
           els.portraitCustomImg.classList.remove("active");
           els.portraitCustomVid.classList.remove("active");
           els.portraitPlaceholder.classList.remove("hidden");
@@ -3143,8 +3293,8 @@
           const turn = turns[state.turnIdx];
           const bg = sc.kind === "freetime" ? sc.routes[state.activeLi].bg : sc.bg;
           const cue = turn.cue || (sc.kind === "freetime" ? sc.routes[state.activeLi].cue : "");
-          setBackdrop(bg, sc.mood, sc.rain);
-          setPortrait(turn.speaker, turn.preset);
+          setBackdrop(bg, sc.mood, sc.rain, turn.propImg || null);
+          setPortrait(turn.speaker, turn.preset, { propCloseup: Boolean(turn.propImg) });
           collectGlossFromText(turn.ko);
           updateNotebookBadge();
           updateGmBanner(cue);
@@ -3255,8 +3405,8 @@
 
         if (state.phase === "flashback") {
           const fb = sc.flashback;
-          setBackdrop(sc.bg, "flashback", false);
-          setPortrait("narrator");
+          setBackdrop(sc.bg, "flashback", false, fb.propImg || null);
+          setPortrait("narrator", "idle", { propCloseup: Boolean(fb.propImg) });
           updateGmBanner(`${fb.id.toLowerCase()}_muffled.mp4`, `FLASHBACK ${fb.id} (Zero ?-marker)`);
 
           sheet.innerHTML = `
@@ -3681,21 +3831,37 @@
        * ===================================================================== */
       function openAssetsModal() {
         const slots = [
-          { key: "minjun", label: "河敏俊（立繪 / 9:16 MP4）" },
-          { key: "doyun", label: "徐道允（立繪 / 9:16 MP4）" },
-          { key: "taehyun", label: "姜泰賢（立繪 / 9:16 MP4）" },
-          { key: "yeonwoo", label: "白延宇（立繪 / 9:16 MP4）" },
-          { key: "bg", label: "舞台背景（9:16 圖片或影片）" }
+          { key: "minjun", label: "河敏俊（真人劇照 / 9:16 MP4）" },
+          { key: "doyun", label: "徐道允（真人劇照 / 9:16 MP4）" },
+          { key: "taehyun", label: "姜泰賢（真人劇照 / 9:16 MP4）" },
+          { key: "yeonwoo", label: "白延宇（真人劇照 / 9:16 MP4）" },
+          { key: "bg", label: "臨時覆蓋全部場景背景（選填）" }
         ];
-        els.assetUploadList.innerHTML = slots
-          .map(
-            (s) => `
-            <div class="upload-row">
-              <span>${s.label} ${customAssets[s.key] ? "✅" : ""}</span>
-              <label class="upload-label">選擇檔案<input type="file" accept="image/*,video/mp4,video/webm" data-slot="${s.key}" /></label>
-            </div>`
-          )
-          .join("");
+        const summaryHtml = `
+          <div class="study-item" style="margin-bottom:4px;">
+            <div class="study-zh"><strong>✅ 已內建 8 張 9:16 電影實景素材（assets/）</strong></div>
+            <div class="study-en">6 張首爾實景背景（屋塔房日／夜、縫隙咖啡館、厚岩市場、梅雨夜、閣樓書房）＋ 2 張特寫（B02 燒焦泡麵、B03 鑰匙圈與腕疤），開啟即自動套用。角色圖放入 <code>assets/{id}_base.jpg</code> 亦會自動切換全螢幕 9:16 電影模式！</div>
+          </div>`;
+        els.assetUploadList.innerHTML =
+          summaryHtml +
+          slots
+            .map((s) => {
+              const hasCustom = Boolean(customAssets[s.key]);
+              const hasBuiltIn = Boolean(discoveredCharAssets[s.key]);
+              const badge = hasCustom ? "✅ 已手動套用" : hasBuiltIn ? "✅ 已自動偵測" : "";
+              const clearBtn = hasCustom
+                ? `<button class="tiny-btn" data-clear="${s.key}" type="button">重設</button>`
+                : "";
+              return `
+                <div class="upload-row">
+                  <span>${s.label} ${badge ? `<strong style="color:#ffd59e;">${badge}</strong>` : ""}</span>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    ${clearBtn}
+                    <label class="upload-label">選擇檔案<input type="file" accept="image/*,video/mp4,video/webm" data-slot="${s.key}" /></label>
+                  </div>
+                </div>`;
+            })
+            .join("");
         els.assetUploadList.querySelectorAll("input[type=file]").forEach((inp) => {
           inp.onchange = (e) => {
             const file = e.target.files[0];
@@ -3706,6 +3872,15 @@
               url: URL.createObjectURL(file),
               type: file.type.startsWith("video/") ? "video" : "image"
             };
+            openAssetsModal();
+            render();
+          };
+        });
+        els.assetUploadList.querySelectorAll("button[data-clear]").forEach((btn) => {
+          btn.onclick = () => {
+            const slot = btn.dataset.clear;
+            if (customAssets[slot]?.url) URL.revokeObjectURL(customAssets[slot].url);
+            delete customAssets[slot];
             openAssetsModal();
             render();
           };
@@ -3871,7 +4046,8 @@
         render();
       };
 
-      // Pre-render first backdrop behind title splash
+      // Pre-render first backdrop behind title splash & auto-detect any actor portraits in assets/
+      probeBuiltInCharacters();
       setBackdrop("rooftop_evening", "normal", false);
       setPortrait("narrator");
     })();
