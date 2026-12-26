@@ -98,6 +98,18 @@
     .stage-backdrop.bg-attic_library {
       background: linear-gradient(180deg, #181a24 0%, #2c2623 48%, #3c2f24 76%, #141214 100%);
     }
+    .stage-backdrop.bg-rooftop_interior_morning {
+      background: linear-gradient(180deg, #4f5d70 0%, #9b8875 45%, #c79a6b 74%, #26201c 100%);
+    }
+    .stage-backdrop.bg-rooftop_interior_night {
+      background: linear-gradient(180deg, #161b2a 0%, #3a2d24 46%, #593f2b 76%, #151210 100%);
+    }
+    .stage-backdrop.bg-building_lobby_corridor {
+      background: linear-gradient(180deg, #27292e 0%, #44423c 48%, #2e2c28 78%, #151518 100%);
+    }
+    .stage-backdrop.bg-alley_convenience_store {
+      background: linear-gradient(180deg, #131c30 0%, #24314a 45%, #3d352d 76%, #14151c 100%);
+    }
     .stage-backdrop.mood-flashback {
       filter: saturate(0.35) contrast(1.08) brightness(0.84);
     }
@@ -1295,7 +1307,7 @@
           act: 1,
           chapter: 1,
           chapterTitle: "屋塔房甦醒與敬語修羅場",
-          bg: "rooftop_morning",
+          bg: "rooftop_interior_morning",
           mood: "normal",
           yonsei: "연세 한국어 1-1 第 1–3 課",
           topik: 1,
@@ -1371,7 +1383,7 @@
                 callback: {
                   id: "cb_main_01",
                   cue: "cb_main_01_hallway_lease.mp4",
-                  bg: "rooftop_morning",
+                  bg: "building_lobby_corridor",
                   li: "taehyun",
                   remainingPts: 0,
                   locationZh: "二樓走廊查房（全新地點 · 房屋租約）",
@@ -1480,7 +1492,7 @@
                     callback: {
                       id: "cb_01_minjun",
                       cue: "cb_01_minjun_cvs_bench.mp4",
-                      bg: "huam_market",
+                      bg: "alley_convenience_store",
                       li: "minjun",
                       remainingPts: 7,
                       locationZh: "巷口便利商店木長椅（全新地點 · 宵夜餐具）",
@@ -1575,7 +1587,7 @@
                     callback: {
                       id: "cb_01_doyun",
                       cue: "cb_01_doyun_mailbox_corner.mp4",
-                      bg: "cafe_teum",
+                      bg: "building_lobby_corridor",
                       li: "doyun",
                       remainingPts: 7,
                       locationZh: "一樓信箱區（全新地點 · 烘焙豆快遞與信件）",
@@ -1630,7 +1642,7 @@
 
             taehyun: {
               locZh: "二樓公告欄 · 樓層配置核對",
-              bg: "rooftop_evening",
+              bg: "building_lobby_corridor",
               cue: "ft_01_taehyun_notice_board.mp4",
               turns: [
                 {
@@ -1966,7 +1978,7 @@
           routes: {
             minjun: {
               locZh: "屋塔房流理台 · 泡菜炒飯雪恥宵夜",
-              bg: "rooftop_evening",
+              bg: "rooftop_interior_night",
               cue: "ft_02_minjun_kimchi_fried_rice.mp4",
               turns: [
                 {
@@ -2196,7 +2208,7 @@
                     callback: {
                       id: "cb_02_taehyun",
                       cue: "cb_02_taehyun_lobby_clock.mp4",
-                      bg: "rooftop_evening",
+                      bg: "building_lobby_corridor",
                       li: "taehyun",
                       remainingPts: 7,
                       locationZh: "一樓大廳掛鐘下（全新地點 · 傍晚巧遇）",
@@ -2413,7 +2425,7 @@
                 callback: {
                   id: "cb_main_03",
                   cue: "cb_main_03_rooftop_dinner_drinks.mp4",
-                  bg: "rooftop_evening",
+                  bg: "alley_convenience_store",
                   li: "minjun",
                   remainingPts: 0,
                   locationZh: "屋頂晚餐前夕超商（全新地點 · 買飲料約時間）",
@@ -2684,7 +2696,7 @@
 
             taehyun: {
               locZh: "一樓大廳門簷 · 電話與長柄黑傘",
-              bg: "monsoon_night",
+              bg: "building_lobby_corridor",
               cue: "ft_03_taehyun_lobby_umbrella.mp4",
               turns: [
                 {
@@ -2724,7 +2736,7 @@
                     callback: {
                       id: "cb_03_taehyun",
                       cue: "cb_03_taehyun_elevator_umbrella.mp4",
-                      bg: "rooftop_morning",
+                      bg: "building_lobby_corridor",
                       li: "taehyun",
                       remainingPts: 7,
                       locationZh: "別墅電梯內（全新地點 · 歸還曬乾的黑傘）",
@@ -3184,6 +3196,10 @@
       const BUILT_IN_BG_ASSETS = {
         rooftop_morning: "assets/bg_rooftop_morning.jpg",
         rooftop_evening: "assets/bg_rooftop_evening.jpg",
+        rooftop_interior_morning: "assets/bg_rooftop_interior_morning.jpg",
+        rooftop_interior_night: "assets/bg_rooftop_interior_night.jpg",
+        building_lobby_corridor: "assets/bg_building_lobby_corridor.jpg",
+        alley_convenience_store: "assets/bg_alley_convenience_store.jpg",
         cafe_teum: "assets/bg_cafe_teum.jpg",
         huam_market: "assets/bg_huam_market.jpg",
         monsoon_night: "assets/bg_monsoon_night.jpg",
@@ -4003,8 +4019,8 @@
         ];
         const summaryHtml = `
           <div class="study-item" style="margin-bottom:4px;">
-            <div class="study-zh"><strong>✅ 已內建完整 12 張 9:16 電影素材（assets/）</strong></div>
-            <div class="study-en">4 位男主真人劇照＋6 張首爾實景背景＋2 張劇情特寫（B02 燒焦泡麵、B03 鑰匙圈與腕疤），開啟即自動以全螢幕 9:16 韓劇電影模式播放。下方仍可隨時手動替換新劇照或 9:16 Flow MP4 影片！</div>
+            <div class="study-zh"><strong>✅ 已內建完整 16 張 9:16 電影素材（assets/）</strong></div>
+            <div class="study-en">4 位男主真人劇照＋10 張首爾實景背景（含屋塔房室內日／夜、別墅走廊與巷口超商）＋2 張劇情特寫（B02 燒焦泡麵、B03 鑰匙圈與腕疤），開啟即自動以全螢幕 9:16 韓劇電影模式播放。下方仍可隨時手動替換新劇照或 9:16 Flow MP4 影片！</div>
           </div>`;
         els.assetUploadList.innerHTML =
           summaryHtml +
