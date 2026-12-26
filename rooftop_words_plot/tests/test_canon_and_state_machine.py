@@ -192,9 +192,10 @@ class TestStateMachineAndCanon(unittest.TestCase):
         self.assertNotIn("거기 서 [[계십시오]]", txt)
         self.assertNotIn("어서 오세요", txt)
         self.assertNotIn("잊혀지", txt)
-        # B20 Pass explicitly covers all 4 pillars including Taehyun
+        # B20 Pass explicitly covers all 4 pillars including Taehyun and Yeonwoo's True Name 백서헌
+        self.assertIn("白書軒", txt)
         self.assertIn("강태현 대표님에 대한 부당한 징계 역시 본 개서로써 전면 철회할 것을 선언합니다", txt)
-        self.assertIn("백연우의 백 년 저주를 해제한다", txt)
+        self.assertIn("백서헌—백연우의 백 년 저주를 해제한다", txt)
         self.assertIn("도윤 형, 자정의 대가는 오늘로 끝났으니", txt)
         self.assertIn("민준아, 예속 결계는 끝났어", txt)
         # Zero (?) policy
