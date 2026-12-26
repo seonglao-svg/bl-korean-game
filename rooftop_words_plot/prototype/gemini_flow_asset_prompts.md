@@ -45,23 +45,44 @@ Photorealistic live-action Korean drama film still, vertical 9:16 medium close-u
 
 ---
 
-## 三、第一幕四大 9:16 真實首爾電影空景 Prompt（無人背景）
+## 三、第一幕六大 9:16 真實首爾電影空景 Prompt（無人背景）
 
-1. **厚岩洞屋塔房露台清晨（`rooftop_morning`）：**
+1. **厚岩洞屋塔房露台清晨（`bg_rooftop_morning`）：**
 ```text
 Photorealistic vertical 9:16 live-action Korean drama establishing shot, empty scene with no people. Authentic old Seoul rooftop flat terrace (oktapbang) in Huam-dong at crisp golden sunrise, weathered concrete parapet, potted green plants, small folding table, panoramic view of Namsan Mountain and Namsan Seoul Tower in soft morning haze. Warm natural sunrise light, shot on ARRI Alexa Mini LF, 35mm lens, subtle film grain, authentic K-drama cinematography, no text.
 ```
-2. **1F 縫隙咖啡館（`cafe_teum`）：**
+2. **厚岩洞屋塔房黃昏晚霞（`bg_rooftop_evening`｜遊戲主封面＋自由行程選單底圖）：**
+```text
+Photorealistic vertical 9:16 live-action Korean drama establishing shot, empty scene with no people. Romantic Seoul rooftop flat terrace (oktapbang) in Huam-dong during deep golden-hour sunset transitioning into twilight, warm string lights softly glowing along the concrete railing, silhouetted Namsan Seoul Tower glowing in the distance over twinkling city lights of Seoul, deep indigo and burnt-amber evening sky. Shot on ARRI Alexa Mini LF, 35mm lens, shallow depth of field, subtle 35mm film grain, authentic K-drama romance cinematography, no text.
+```
+3. **1F 縫隙咖啡館（`bg_cafe_teum`）：**
 ```text
 Photorealistic vertical 9:16 live-action Korean drama interior establishing shot, empty scene with no people. Cosy tucked-away independent Seoul specialty café at dusk, dark walnut espresso counter, glowing warm amber pendant lamps, rain-kissed glass window overlooking a quiet sloping Huam-dong alleyway, shelves of vintage books and ceramic coffee cups. Moody warm Wong Kar-wai meets K-drama lighting, 35mm lens, subtle film grain, no text.
 ```
-3. **厚岩傳統市場（`huam_market`）：**
+4. **厚岩傳統市場（`bg_huam_market`）：**
 ```text
 Photorealistic vertical 9:16 live-action Korean drama location shot, empty narrow street view in warm late-afternoon light. Charming traditional Korean neighbourhood market alley in Seoul, wooden crates of shiny red apples, warm shopfront awnings, soft golden sunlight filtering between old brick buildings. Shot on ARRI Alexa Mini LF, 35mm lens, realistic street documentary cinema texture, no text.
 ```
-4. **閣樓百年書庫（`attic_library`）：**
+5. **首爾梅雨夜屋塔房雨窗（`bg_monsoon_night`｜Ch. 4 梅雨之夜）：**
+```text
+Photorealistic vertical 9:16 live-action Korean drama night interior shot, empty scene with no people. Quiet Seoul rooftop flat living room during a heavy summer monsoon rainstorm at night, rain streaming dramatically down a dark glass window reflecting distant blurred Seoul city lights, warm low table lamp inside, two colourful plastic basins quietly catching occasional roof drips on the wooden floor. Atmospheric melancholic K-drama cinema lighting, ARRI Alexa Mini LF, 35mm lens, subtle 35mm film grain, no text.
+```
+6. **閣樓百年書庫（`bg_attic_library`）：**
 ```text
 Photorealistic vertical 9:16 live-action Korean drama interior shot, empty scene with no people. Hidden wooden attic study in an old Seoul brick villa at night, tall dark-wood shelves packed with centuries-old Korean thread-bound books, slanted skylight window streaked with summer rain, an antique brass kerosene lantern glowing warmly on a dark wooden desk beside an inkstone and brush. Rich chiaroscuro film lighting, 35mm lens, subtle film grain, no text.
+```
+
+---
+
+## 三之二、第一幕關鍵道具／回憶特寫照（9:16 電影特寫，共 2 張）
+
+1. **`FB-M1` 模糊記憶碎片特寫（`prop_fb_m1_keychain_scar`｜銀色識別牌鑰匙圈＋手腕舊疤）：**
+```text
+Photorealistic vertical 9:16 live-action Korean drama macro close-up shot, desaturated cool monochrome-tinted cinematic flashback mood. Close-up of a young Korean man's left wrist with a faint healed pale burn scar on the inner skin, cream cable-knit hoodie sleeve pulled slightly back, fingers gripping a weathered antique silver metal rectangular tag keychain with faint worn engravings, subtle rain droplets glistening under dim cold streetlight bokeh. Emotional suspenseful K-drama memory flashback cinematography, ARRI Alexa Mini LF, 85mm macro lens, f/1.4 shallow depth of field, subtle film grain, no text, no watermark.
+```
+2. **Ch. 2 喜劇道具特寫（`prop_burnt_ramen_cup`｜焦鍋拉麵與杯麵悲劇）：**
+```text
+Photorealistic vertical 9:16 live-action Korean drama close-up still life shot, warm morning kitchen light. Small cramped Korean rooftop flat kitchenette counter showing a slightly scorched stainless-steel saucepan of overcooked spicy instant noodles with wisps of comic smoke rising, next to an unopened convenience-shop cup noodle sitting dramatically in a shaft of morning sunlight. Playful K-drama slice-of-life comedy cinematography, ARRI Alexa Mini LF, 50mm lens, f/2.0, subtle 35mm film grain, no text, no watermark.
 ```
 
 ---
