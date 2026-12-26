@@ -627,6 +627,21 @@
       justify-content: space-between;
       gap: 4px;
     }
+    .ft-card-who {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .ft-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 18%;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+    }
     .ft-card-name { font-size: 13px; font-weight: 700; }
     .ft-card-loc { font-size: 11px; color: var(--text-sub); line-height: 1.38; }
     .bond-petals {
@@ -3438,10 +3453,15 @@
               const rt = sc.routes[li];
               const dates = state.dateCounts[li];
               const info = getBondStageInfo(dates);
+              const asset = customAssets[li] || discoveredCharAssets[li];
+              const avatarHtml =
+                asset && asset.type === "image"
+                  ? `<img class="ft-avatar" src="${asset.url}" alt="${c.zh}" />`
+                  : "";
               return `
                 <button class="ft-card ${dates >= 1 ? "glow-warm" : ""}" data-li="${li}">
                   <div class="ft-card-head">
-                    <span class="ft-card-name" style="color:${c.color === "#94a3b8" ? "#e2e8f0" : c.color}">${c.zh}</span>
+                    <span class="ft-card-who">${avatarHtml}<span class="ft-card-name" style="color:${c.color === "#94a3b8" ? "#e2e8f0" : c.color}">${c.zh}</span></span>
                     ${renderBondPetalsHtml(dates)}
                   </div>
                   <div class="ft-card-loc">${rt.locZh}</div>
@@ -3839,8 +3859,8 @@
         ];
         const summaryHtml = `
           <div class="study-item" style="margin-bottom:4px;">
-            <div class="study-zh"><strong>✅ 已內建 8 張 9:16 電影實景素材（assets/）</strong></div>
-            <div class="study-en">6 張首爾實景背景（屋塔房日／夜、縫隙咖啡館、厚岩市場、梅雨夜、閣樓書房）＋ 2 張特寫（B02 燒焦泡麵、B03 鑰匙圈與腕疤），開啟即自動套用。角色圖放入 <code>assets/{id}_base.jpg</code> 亦會自動切換全螢幕 9:16 電影模式！</div>
+            <div class="study-zh"><strong>✅ 已內建完整 12 張 9:16 電影素材（assets/）</strong></div>
+            <div class="study-en">4 位男主真人劇照＋6 張首爾實景背景＋2 張劇情特寫（B02 燒焦泡麵、B03 鑰匙圈與腕疤），開啟即自動以全螢幕 9:16 韓劇電影模式播放。下方仍可隨時手動替換新劇照或 9:16 Flow MP4 影片！</div>
           </div>`;
         els.assetUploadList.innerHTML =
           summaryHtml +
