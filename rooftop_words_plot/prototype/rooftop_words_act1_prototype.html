@@ -3692,6 +3692,48 @@
         return `<span class="bond-petals" title="${info.label}">${dots}</span>`;
       }
 
+      let cdnModeActivated = false;
+      function upgradeBuiltInAssetsToCdn() {
+        if (cdnModeActivated) return;
+        cdnModeActivated = true;
+        Object.keys(BUILT_IN_BG_ASSETS).forEach((k) => {
+          const u = toCdnAssetUrl(BUILT_IN_BG_ASSETS[k]);
+          if (u) BUILT_IN_BG_ASSETS[k] = u;
+        });
+        Object.keys(BUILT_IN_CHAR_CANDIDATES).forEach((k) => {
+          BUILT_IN_CHAR_CANDIDATES[k] = BUILT_IN_CHAR_CANDIDATES[k].map((p) => toCdnAssetUrl(p) || p);
+        });
+        Object.values(BUILT_IN_CUE_VIDEOS).forEach((v) => {
+          const u = toCdnAssetUrl(v.url);
+          if (u) v.url = u;
+        });
+        Object.values(BUILT_IN_IDLE_VIDEOS).forEach((v) => {
+          const u = toCdnAssetUrl(v.url);
+          if (u) v.url = u;
+        });
+        Object.keys(BUILT_IN_TTS_AUDIO).forEach((k) => {
+          const u = toCdnAssetUrl(BUILT_IN_TTS_AUDIO[k]);
+          if (u) BUILT_IN_TTS_AUDIO[k] = u;
+        });
+        SCENES.forEach((sc) => {
+          (sc.turns || []).forEach((t) => {
+            if (t.propImg) t.propImg = toCdnAssetUrl(t.propImg) || t.propImg;
+          });
+          if (sc.flashback && sc.flashback.propImg) {
+            sc.flashback.propImg = toCdnAssetUrl(sc.flashback.propImg) || sc.flashback.propImg;
+          }
+        });
+        probeBuiltInCharacters();
+        if (BUILT_IN_CUE_VIDEOS["act1_b01_minjun_1a.mp4"]) preloadVideoUrl(BUILT_IN_CUE_VIDEOS["act1_b01_minjun_1a.mp4"].url);
+        if (BUILT_IN_IDLE_VIDEOS["act1_b01_minjun_1c.mp4"]) preloadVideoUrl(BUILT_IN_IDLE_VIDEOS["act1_b01_minjun_1c.mp4"].url);
+        if (state.started) {
+          lastVideoPlayKey = "";
+          render();
+        } else {
+          setBackdrop("rooftop_evening", "normal", false);
+        }
+      }
+
       function setBackdrop(bgKey, mood = "normal", rain = false, overrideImg = null) {
         const isFlashback = mood === "flashback";
         const hadPhoto = els.stageBackdrop.classList.contains("has-photo");
@@ -3728,6 +3770,10 @@
             };
             els.stageBgImg.onerror = () => {
               if (els.stageBgImg.dataset.currentSrc !== imgSrc) return;
+              if (imgSrc.startsWith("assets/") && !cdnModeActivated) {
+                upgradeBuiltInAssetsToCdn();
+                return;
+              }
               els.stageBgImg.classList.remove("active");
               els.stageBackdrop.classList.remove("has-photo");
             };
