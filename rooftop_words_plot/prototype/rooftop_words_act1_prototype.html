@@ -1385,7 +1385,7 @@
               cue: "act1_b01_minjun_1a.mp4",
               idleCue: "act1_b01_minjun_1c_idle.mp4",
               ko: "어, [[일어났어]]? 야, 괜찮아? 갑자기 [[옥상]]에서 쓰러져서 깜짝 놀랐잖아. 여기 [[물]] 있어, 천천히 마셔!",
-              zh: "喔，醒來了？喂，沒事吧？你突然在天台暈倒，嚇死我了。這裡有水，慢慢喝！",
+              zh: "喔，醒來了？喂，沒事吧？你突然在屋頂暈倒，嚇死我了。這裡有水，慢慢喝！",
               en: "Oh, you're awake? Hey, are you alright? You suddenly collapsed on the rooftop and scared me half to death. Here's some water—drink slowly!"
             },
             {
@@ -1393,18 +1393,18 @@
               preset: "warm",
               cue: "act1_b01_doyun_1a.mp4",
               idleCue: "act1_b01_doyun_1c_idle.mp4",
-              ko: "어서 오세요. 저는 [[아래층]] 카페 주인 서도윤이에요. 여기는 [[옥탑방]]이에요. 지금 [[물]] 마셔요, 괜찮아요.",
-              zh: "歡迎你。我是樓下咖啡館老闆徐道允。這裡是屋塔房。現在先喝口水，沒關係喔。",
-              en: "Welcome. I'm Seo Doyun, the owner of the café downstairs. This is the rooftop flat. Have some water now; you're quite safe."
+              ko: "민준아, 너무 크게 말하지 마요. 정신이 좀 들어요? 저는 [[아래층]] 카페 주인 서도윤이에요. 여기는 [[옥탑방]]이에요. 지금 [[물]] 마셔요, 괜찮아요.",
+              zh: "敏俊，別喊那麼大聲。精神好一點了嗎？我是樓下咖啡館老闆徐道允。這裡是屋塔房。現在先喝口水，沒關係喔。",
+              en: "Minjun, don't shout so loudly. Are you feeling a bit clearer now? I'm Seo Doyun, the owner of the café downstairs. This is the rooftop flat. Have some water now; you're quite safe."
             },
             {
               speaker: "taehyun",
               preset: "shock",
               cue: "act1_b01_teahyun_1a.mp4",
               idleCue: "act1_b01_taehyun_1c_idle.mp4",
-              ko: "거기 서 [[계십시오]]. 저는 이 [[건물]] 소유주 강태현입니다. [[성함]]이 무엇입니까?",
-              zh: "請站住。我是這棟建築的持有人姜泰賢。請問您尊姓大名？",
-              en: "Stay right there. I am Kang Taehyun, the owner of this building. May I ask your name?"
+              ko: "잠시 그대로 [[계십시오]]. 저는 이 [[건물]] 소유주 강태현입니다. [[성함]]이 무엇입니까? 여기는 개인 방이 아니라 계약 관리 구역입니다.",
+              zh: "請先留在原地別動。我是這棟建築的持有人姜泰賢。請問您尊姓大名？這裡不是隨意進出的私人空間，而是受租約管理的區域。",
+              en: "Please stay right where you are. I am Kang Taehyun, the owner of this building. May I ask your name? This is not a casual private room, but a contract-managed zone."
             },
             {
               speaker: "yeonwoo",
@@ -1420,9 +1420,9 @@
               preset: "warm",
               cue: "act1_b01_doyun_bridge.mp4",
               idleCue: "act1_b01_doyun_1c_idle.mp4",
-              ko: "아, 위층 백연우 씨예요. 천천히 기억을 찾으면 된다는 말이에요. 자, 강 대표님께 먼저 인사해요.",
-              zh: "啊，那是樓上的白延宇先生。他的意思是慢慢找回記憶就好。來，先向姜代表打聲招呼吧。",
-              en: "Ah, that's Baek Yeonwoo from the attic. He simply means you can recover your memories gradually. Go on, greet Mr Kang first."
+              ko: "아, 위층 백연우 씨예요. 말투가 조금 특이하죠? 낯선 분이 오셔서 기억을 천천히 찾으시면 된다고 반겨 주는 거예요. 자, 강 대표님께 먼저 인사해요.",
+              zh: "啊，那是樓上的白延宇先生，說話風格有點特別對吧？他是在歡迎新朋友、要你別緊張慢慢找回記憶啦。來，先向姜代表打聲招呼吧。",
+              en: "Ah, that's Baek Yeonwoo from the attic—his way of speaking is a bit unusual, isn't it? He's just welcoming a new guest and telling you to take your time recovering your memories. Go on, greet Mr Kang first."
             }
           ],
           choice: {
@@ -4235,9 +4235,10 @@
       function openAssetsModal() {
         const b01CueSlots = [
           { key: "act1_b01_minjun_1a.mp4", label: "B01 河敏俊開場（어, 일어났어?... 천천히 마셔!）" },
-          { key: "act1_b01_doyun_1a.mp4", label: "B01 徐道允安撫（어서 오세요... 괜찮아요.）" },
-          { key: "act1_b01_teahyun_1a.mp4", label: "B01 姜泰賢查房（거기 서 계십시오... 성함이 무엇입니까?）" },
-          { key: "act1_b01_Yeonwoo_1a.mp4", label: "B01 白延宇現身（창문이 열렸다... 기억은 열쇠다.）" }
+          { key: "act1_b01_doyun_1a.mp4", label: "B01 徐道允安撫（민준아, 너무 크게 말하지 마요...）" },
+          { key: "act1_b01_teahyun_1a.mp4", label: "B01 姜泰賢查房（잠시 그대로 계십시오... 계약 관리 구역입니다.）" },
+          { key: "act1_b01_Yeonwoo_1a.mp4", label: "B01 白延宇現身（창문이 열렸다... 기억은 열쇠다.）" },
+          { key: "act1_b01_doyun_bridge.mp4", label: "B01 徐道允圓場（아, 위층 백연우 씨예요... 먼저 인사해요.）" }
         ];
         const idleSlots = [
           { key: "act1_b01_minjun_1c_idle.mp4", label: "B01 敏俊 1C（屋塔房室內待機呼吸 MP4）" },
