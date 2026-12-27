@@ -1383,7 +1383,7 @@
               speaker: "minjun",
               preset: "warm",
               cue: "act1_b01_minjun_1a.mp4",
-              idleCue: "act1_b01_minjun_1c_idle.mp4",
+              idleCue: "act1_b01_minjun_1c.mp4",
               ko: "어, [[일어났어]]? 야, 괜찮아? 갑자기 [[옥상]]에서 쓰러져서 깜짝 놀랐잖아. 여기 [[물]] 있어, 천천히 마셔!",
               zh: "喔，醒來了？喂，沒事吧？你突然在屋頂暈倒，嚇死我了。這裡有水，慢慢喝！",
               en: "Oh, you're awake? Hey, are you alright? You suddenly collapsed on the rooftop and scared me half to death. Here's some water—drink slowly!"
@@ -1391,8 +1391,8 @@
             {
               speaker: "doyun",
               preset: "warm",
-              cue: "act1_b01_doyun_1a.mp4",
-              idleCue: "act1_b01_doyun_1c_idle.mp4",
+              cue: "act1_b01_doyun_1a_v2.mp4",
+              idleCue: "act1_b01_doyun_1c.mp4",
               ko: "민준아, 너무 크게 말하지 마요. 정신이 좀 들어요? 저는 [[아래층]] 카페 주인 서도윤이에요. 여기는 [[옥탑방]]이에요. 지금 [[물]] 마셔요, 괜찮아요.",
               zh: "敏俊，別喊那麼大聲。精神好一點了嗎？我是樓下咖啡館老闆徐道允。這裡是屋塔房。現在先喝口水，沒關係喔。",
               en: "Minjun, don't shout so loudly. Are you feeling a bit clearer now? I'm Seo Doyun, the owner of the café downstairs. This is the rooftop flat. Have some water now; you're quite safe."
@@ -1400,8 +1400,8 @@
             {
               speaker: "taehyun",
               preset: "shock",
-              cue: "act1_b01_teahyun_1a.mp4",
-              idleCue: "act1_b01_taehyun_1c_idle.mp4",
+              cue: "act1_b01_taehyun_1a_v2.mp4",
+              idleCue: "act1_b01_taehyun_1c.mp4",
               ko: "잠시 그대로 [[계십시오]]. 저는 이 [[건물]] 소유주 강태현입니다. [[성함]]이 무엇입니까? 여기는 개인 방이 아니라 계약 관리 구역입니다.",
               zh: "請先留在原地別動。我是這棟建築的持有人姜泰賢。請問您尊姓大名？這裡不是隨意進出的私人空間，而是受租約管理的區域。",
               en: "Please stay right where you are. I am Kang Taehyun, the owner of this building. May I ask your name? This is not a casual private room, but a contract-managed zone."
@@ -1410,7 +1410,7 @@
               speaker: "yeonwoo",
               preset: "idle",
               cue: "act1_b01_Yeonwoo_1a.mp4",
-              idleCue: "act1_b01_yeonwoo_1c_idle.mp4",
+              idleCue: "act1_b01_yeonwoo_1c.mp4",
               ko: "창문이 열렸다. 낯선 [[손님]]이 왔다. [[기억]]은 열쇠다.",
               zh: "窗戶開了。陌生的客人來了。記憶是鑰匙。",
               en: "The window has opened. A stranger has arrived. Memory is the key."
@@ -1418,8 +1418,8 @@
             {
               speaker: "doyun",
               preset: "warm",
-              cue: "act1_b01_doyun_bridge.mp4",
-              idleCue: "act1_b01_doyun_1c_idle.mp4",
+              cue: "act1_b01_doyun_2a.mp4",
+              idleCue: "act1_b01_doyun_2c.mp4",
               ko: "아, 위층 백연우 씨예요. 말투가 조금 특이하죠? 낯선 분이 오셔서 기억을 천천히 찾으시면 된다고 반겨 주는 거예요. 자, 강 대표님께 먼저 인사해요.",
               zh: "啊，那是樓上的白延宇先生，說話風格有點特別對吧？他是在歡迎新朋友、要你別緊張慢慢找回記憶啦。來，先向姜代表打聲招呼吧。",
               en: "Ah, that's Baek Yeonwoo from the attic—his way of speaking is a bit unusual, isn't it? He's just welcoming a new guest and telling you to take your time recovering your memories. Go on, greet Mr Kang first."
@@ -3000,12 +3000,20 @@
       };
       const customCueVideos = {}; // cueFilename -> { url, type: "video" }
       const customIdleVideos = {}; // speakerId fallback -> { url, type: "video" }
-      const customSceneIdleVideos = {}; // idleCue filename (e.g. act1_b01_minjun_1c_idle.mp4) -> { url, type: "video" }
+      const customSceneIdleVideos = {}; // idleCue filename (e.g. act1_b01_minjun_1c.mp4) -> { url, type: "video" }
       const BUILT_IN_CUE_VIDEOS = {
         "act1_b01_minjun_1a.mp4": { url: "assets/act1_b01_minjun_1a.mp4", type: "video", builtIn: true },
-        "act1_b01_doyun_1a.mp4": { url: "assets/act1_b01_doyun_1a.mp4", type: "video", builtIn: true },
-        "act1_b01_teahyun_1a.mp4": { url: "assets/act1_b01_teahyun_1a.mp4", type: "video", builtIn: true },
-        "act1_b01_Yeonwoo_1a.mp4": { url: "assets/act1_b01_Yeonwoo_1a.mp4", type: "video", builtIn: true }
+        "act1_b01_doyun_1a_v2.mp4": { url: "assets/act1_b01_doyun_1a_v2.mp4", type: "video", builtIn: true },
+        "act1_b01_taehyun_1a_v2.mp4": { url: "assets/act1_b01_taehyun_1a_v2.mp4", type: "video", builtIn: true },
+        "act1_b01_Yeonwoo_1a.mp4": { url: "assets/act1_b01_Yeonwoo_1a.mp4", type: "video", builtIn: true },
+        "act1_b01_doyun_2a.mp4": { url: "assets/act1_b01_doyun_2a.mp4", type: "video", builtIn: true }
+      };
+      const BUILT_IN_IDLE_VIDEOS = {
+        "act1_b01_minjun_1c.mp4": { url: "assets/act1_b01_minjun_1c.mp4", type: "video", builtIn: true },
+        "act1_b01_doyun_1c.mp4": { url: "assets/act1_b01_doyun_1c.mp4", type: "video", builtIn: true },
+        "act1_b01_taehyun_1c.mp4": { url: "assets/act1_b01_taehyun_1c.mp4", type: "video", builtIn: true },
+        "act1_b01_yeonwoo_1c.mp4": { url: "assets/act1_b01_yeonwoo_1c.mp4", type: "video", builtIn: true },
+        "act1_b01_doyun_2c.mp4": { url: "assets/act1_b01_doyun_2c.mp4", type: "video", builtIn: true }
       };
 
       function loadState() {
@@ -3160,8 +3168,26 @@
 
       function resolveIdleAsset(speakerId, idleCue = "") {
         if (idleCue && customSceneIdleVideos[idleCue]) return customSceneIdleVideos[idleCue];
+        if (idleCue && BUILT_IN_IDLE_VIDEOS[idleCue]) return BUILT_IN_IDLE_VIDEOS[idleCue];
         if (speakerId && customIdleVideos[speakerId]) return customIdleVideos[speakerId];
         return null;
+      }
+
+      function preloadIdleVideo(speakerId, idleCue = "") {
+        const idleAsset = resolveIdleAsset(speakerId, idleCue);
+        const idleVid = els.portraitIdleVid;
+        if (!idleAsset || !idleVid) return;
+        idleVid.onerror = null;
+        idleVid.preload = "auto";
+        idleVid.loop = true;
+        idleVid.muted = true;
+        if (idleVid.dataset.currentSrc !== idleAsset.url) {
+          idleVid.dataset.currentSrc = idleAsset.url;
+          idleVid.src = idleAsset.url;
+          try {
+            idleVid.load();
+          } catch {}
+        }
       }
 
       function activateLivingIdle(speakerId, idleCue = "") {
@@ -3169,15 +3195,43 @@
         const idleAsset = resolveIdleAsset(speakerId, idleCue);
         if (idleAsset && els.portraitIdleVid) {
           const idleVid = els.portraitIdleVid;
+          idleVid.loop = true;
+          idleVid.muted = true;
+          idleVid.onerror = () => {
+            if (idleVid.dataset.currentSrc !== idleAsset.url) return;
+            if (idleVid.error && idleVid.error.code === 1) return; // Ignore abort during fast turn skip
+            if (idleAsset.builtIn && idleCue && BUILT_IN_IDLE_VIDEOS[idleCue] && idleVid.error && idleVid.error.code === 4) {
+              delete BUILT_IN_IDLE_VIDEOS[idleCue];
+            }
+            hideIdleVideo();
+            if (vid && vid.classList.contains("active")) {
+              vid.classList.add("vid-alive-idle");
+            }
+          };
           if (idleVid.dataset.currentSrc !== idleAsset.url) {
             idleVid.dataset.currentSrc = idleAsset.url;
             idleVid.src = idleAsset.url;
           }
-          idleVid.loop = true;
-          idleVid.muted = true;
+          const revealIdle = () => {
+            if (activeVideoSpeaker === speakerId && idleVid.dataset.currentSrc === idleAsset.url && idleVid.classList.contains("active")) {
+              requestAnimationFrame(() => idleVid.classList.add("idle-visible"));
+            }
+          };
           idleVid.classList.add("active");
-          idleVid.play().catch(() => {});
-          requestAnimationFrame(() => idleVid.classList.add("idle-visible"));
+          try {
+            idleVid.currentTime = 0;
+          } catch {}
+          if (idleVid.readyState >= 2) {
+            revealIdle();
+          } else {
+            idleVid.addEventListener("playing", revealIdle, { once: true });
+          }
+          idleVid.play().catch(() => {
+            hideIdleVideo();
+            if (vid && vid.classList.contains("active")) {
+              vid.classList.add("vid-alive-idle");
+            }
+          });
         } else if (vid && vid.classList.contains("active")) {
           // Instant real-time camera breathing sway so held final frame stays alive!
           vid.classList.add("vid-alive-idle");
@@ -3483,29 +3537,36 @@
             const vid = els.portraitCustomVid;
             activeVideoSpeaker = speakerId;
             els.portraitCustomImg.classList.remove("active");
-            const srcChanged = vid.dataset.currentSrc !== activeAsset.url;
-            if (srcChanged) {
-              vid.dataset.currentSrc = activeAsset.url;
-              vid.src = activeAsset.url;
-            }
             vid.loop = false;
             vid.playbackRate = state.speechRate;
+            vid.onloadedmetadata = () => {
+              if (vid.dataset.currentSrc !== activeAsset.url) return;
+              vid.playbackRate = state.speechRate;
+            };
             vid.onerror = () => {
-              if (activeAsset.builtIn && options.cue && BUILT_IN_CUE_VIDEOS[options.cue]) {
+              if (vid.dataset.currentSrc !== activeAsset.url) return;
+              if (vid.error && vid.error.code === 1) return; // Ignore abort when skipping quickly
+              if (activeAsset.builtIn && options.cue && BUILT_IN_CUE_VIDEOS[options.cue] && vid.error && vid.error.code === 4) {
                 delete BUILT_IN_CUE_VIDEOS[options.cue];
                 render();
               }
             };
             vid.onended = () => {
-              if (activeVideoSpeaker === speakerId && vid.classList.contains("active")) {
+              if (activeVideoSpeaker === speakerId && vid.dataset.currentSrc === activeAsset.url && vid.classList.contains("active")) {
                 activateLivingIdle(speakerId, options.idleCue || "");
               }
             };
+            const srcChanged = vid.dataset.currentSrc !== activeAsset.url;
+            if (srcChanged) {
+              vid.dataset.currentSrc = activeAsset.url;
+              vid.src = activeAsset.url;
+            }
             vid.classList.add("active");
             const playKey = options.playKey || `${speakerId}:${activeAsset.url}`;
             if (srcChanged || options.forceReplay || lastVideoPlayKey !== playKey) {
               lastVideoPlayKey = playKey;
               hideIdleVideo();
+              preloadIdleVideo(speakerId, options.idleCue || "");
               vid.classList.remove("vid-alive-idle");
               try {
                 vid.currentTime = 0;
@@ -4235,16 +4296,17 @@
       function openAssetsModal() {
         const b01CueSlots = [
           { key: "act1_b01_minjun_1a.mp4", label: "B01 河敏俊開場（어, 일어났어?... 천천히 마셔!）" },
-          { key: "act1_b01_doyun_1a.mp4", label: "B01 徐道允安撫（민준아, 너무 크게 말하지 마요...）" },
-          { key: "act1_b01_teahyun_1a.mp4", label: "B01 姜泰賢查房（잠시 그대로 계십시오... 계약 관리 구역입니다.）" },
+          { key: "act1_b01_doyun_1a_v2.mp4", label: "B01 徐道允安撫 v2（민준아, 너무 크게 말하지 마요...）" },
+          { key: "act1_b01_taehyun_1a_v2.mp4", label: "B01 姜泰賢查房 v2（잠시 그대로 계십시오... 계약 관리 구역입니다.）" },
           { key: "act1_b01_Yeonwoo_1a.mp4", label: "B01 白延宇現身（창문이 열렸다... 기억은 열쇠다.）" },
-          { key: "act1_b01_doyun_bridge.mp4", label: "B01 徐道允圓場（아, 위층 백연우 씨예요... 먼저 인사해요.）" }
+          { key: "act1_b01_doyun_2a.mp4", label: "B01 徐道允圓場 2A（아, 위층 백연우 씨예요... 먼저 인사해요.）" }
         ];
         const idleSlots = [
-          { key: "act1_b01_minjun_1c_idle.mp4", label: "B01 敏俊 1C（屋塔房室內待機呼吸 MP4）" },
-          { key: "act1_b01_doyun_1c_idle.mp4", label: "B01 道允 1C（屋塔房室內待機呼吸 MP4）" },
-          { key: "act1_b01_taehyun_1c_idle.mp4", label: "B01 泰賢 1C（屋塔房室內待機呼吸 MP4）" },
-          { key: "act1_b01_yeonwoo_1c_idle.mp4", label: "B01 延宇 1C（屋塔房室內待機呼吸 MP4）" }
+          { key: "act1_b01_minjun_1c.mp4", label: "B01 敏俊 1C（屋塔房室內待機呼吸 MP4）" },
+          { key: "act1_b01_doyun_1c.mp4", label: "B01 道允 1C（屋塔房室內待機呼吸 MP4）" },
+          { key: "act1_b01_taehyun_1c.mp4", label: "B01 泰賢 1C（屋塔房室內待機呼吸 MP4）" },
+          { key: "act1_b01_yeonwoo_1c.mp4", label: "B01 延宇 1C（屋塔房室內待機呼吸 MP4）" },
+          { key: "act1_b01_doyun_2c.mp4", label: "B01 道允 2C（圓場後待機呼吸 MP4）" }
         ];
         const baseSlots = [
           { key: "minjun", label: "河敏俊（預設劇照 / 通用 MP4）" },
@@ -4271,19 +4333,19 @@
 
         const summaryHtml = `
           <div class="study-item" style="margin-bottom:4px;">
-            <div class="study-zh"><strong>✅ 已內建 16 張 9:16 實景與角色劇照（支援 6 秒單句影片＋待機呼吸循環）</strong></div>
-            <div class="study-en">講完對白後會自動進入「呼吸動態待機」（若未上傳待機 MP4，亦會自動啟動微幅手持呼吸運鏡，畫面不再僵硬靜止）。</div>
+            <div class="study-zh"><strong>✅ 已內建 16 張 9:16 實景劇照 ＋ B01 全 5 句對白與 5 段待機呼吸 MP4</strong></div>
+            <div class="study-en">B01 每句對白播畢後皆會自動無縫切換至專屬待機呼吸 MP4 循環（亦可點右側隨時覆蓋測試新版本）。</div>
           </div>
-          <div class="study-en" style="font-weight:700;color:#ffd59e;margin-top:4px;">🎬 B01 開場單句影片（每句 6 秒精準對齊）</div>`;
+          <div class="study-en" style="font-weight:700;color:#ffd59e;margin-top:4px;">🎬 B01 開場單句對白影片（全 5 句完整對齊）</div>`;
 
-        const idleHeader = `<div class="study-en" style="font-weight:700;color:#ffd59e;margin-top:8px;">🌬️ B01 專屬場景「1C 待機呼吸循環」MP4（按場口對應，講完無縫銜接）</div>`;
+        const idleHeader = `<div class="study-en" style="font-weight:700;color:#ffd59e;margin-top:8px;">🌬️ B01 專屬場景「1C / 2C 待機呼吸循環」MP4（講完無縫銜接）</div>`;
         const baseHeader = `<div class="study-en" style="font-weight:700;color:#ffd59e;margin-top:8px;">🖼️ 角色預設劇照／通用覆蓋</div>`;
 
         els.assetUploadList.innerHTML =
           summaryHtml +
           b01CueSlots.map((s) => renderRow("cue", s.key, s.label, Boolean(customCueVideos[s.key]), Boolean(BUILT_IN_CUE_VIDEOS[s.key]), "video/mp4,video/webm")).join("") +
           idleHeader +
-          idleSlots.map((s) => renderRow("sceneIdle", s.key, s.label, Boolean(customSceneIdleVideos[s.key]), false, "video/mp4,video/webm")).join("") +
+          idleSlots.map((s) => renderRow("sceneIdle", s.key, s.label, Boolean(customSceneIdleVideos[s.key]), Boolean(BUILT_IN_IDLE_VIDEOS[s.key]), "video/mp4,video/webm")).join("") +
           baseHeader +
           baseSlots.map((s) => renderRow("base", s.key, s.label, Boolean(customAssets[s.key]), Boolean(discoveredCharAssets[s.key]), "image/*,video/mp4,video/webm")).join("");
 
