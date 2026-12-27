@@ -2984,6 +2984,12 @@
       };
       const customCueVideos = {}; // cueFilename -> { url, type: "video" }
       const customIdleVideos = {}; // speakerId -> { url, type: "video" }
+      const BUILT_IN_CUE_VIDEOS = {
+        "act1_b01_minjun_1a.mp4": { url: "assets/act1_b01_minjun_1a.mp4", type: "video", builtIn: true },
+        "act1_b01_doyun_3a.mp4": { url: "assets/act1_b01_doyun_1a.mp4", type: "video", builtIn: true },
+        "act1_b01_taehyun_2a.mp4": { url: "assets/act1_b01_teahyun_1a.mp4", type: "video", builtIn: true },
+        "act1_b01_yeonwoo_4a.mp4": { url: "assets/act1_b01_Yeonwoo_1a.mp4", type: "video", builtIn: true }
+      };
 
       function loadState() {
         try {
@@ -3118,6 +3124,7 @@
 
       function resolvePortraitAsset(speakerId, cue = "") {
         if (cue && customCueVideos[cue]) return customCueVideos[cue];
+        if (cue && BUILT_IN_CUE_VIDEOS[cue]) return BUILT_IN_CUE_VIDEOS[cue];
         return customAssets[speakerId] || discoveredCharAssets[speakerId] || null;
       }
 
@@ -3460,6 +3467,12 @@
             }
             vid.loop = false;
             vid.playbackRate = state.speechRate;
+            vid.onerror = () => {
+              if (activeAsset.builtIn && options.cue && BUILT_IN_CUE_VIDEOS[options.cue]) {
+                delete BUILT_IN_CUE_VIDEOS[options.cue];
+                render();
+              }
+            };
             vid.onended = () => {
               if (activeVideoSpeaker === speakerId && vid.classList.contains("active")) {
                 activateLivingIdle(speakerId);
@@ -4219,7 +4232,7 @@
 
         els.assetUploadList.innerHTML =
           summaryHtml +
-          b01CueSlots.map((s) => renderRow("cue", s.key, s.label, Boolean(customCueVideos[s.key]), false, "video/mp4,video/webm")).join("") +
+          b01CueSlots.map((s) => renderRow("cue", s.key, s.label, Boolean(customCueVideos[s.key]), Boolean(BUILT_IN_CUE_VIDEOS[s.key]), "video/mp4,video/webm")).join("") +
           idleHeader +
           idleSlots.map((s) => renderRow("idle", s.key, s.label, Boolean(customIdleVideos[s.key]), false, "video/mp4,video/webm")).join("") +
           baseHeader +
