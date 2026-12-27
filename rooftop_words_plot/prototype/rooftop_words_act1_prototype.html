@@ -479,24 +479,27 @@
     }
     .gm-cue-banner.visible { display: block; }
 
-    /* Bottom Translucent Cinema Dialogue & Choice Panel */
+    /* Bottom Translucent Cinema Dialogue & Choice Panel (floats over stage — zero reflow twitch!) */
     .dialogue-sheet {
-      position: relative;
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
       z-index: 10;
-      margin: 0 10px 10px;
-      padding: 12px 13px 10px;
+      margin: 0;
+      padding: 11px 12px 10px;
       border-radius: var(--radius-lg);
       background: var(--surface);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 50%;
+      gap: 0;
+      max-height: 54%;
       overflow-y: auto;
-      transition: padding 0.22s ease, background 0.22s ease, border-radius 0.22s ease;
+      transition: padding 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, border-radius 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
     }
     .dialogue-sheet .ko-line,
     .dialogue-sheet .sub-zh,
@@ -507,77 +510,115 @@
     .dialogue-sheet.collapsed {
       padding: 7px 10px;
       border-radius: 999px;
-      background: rgba(14, 17, 24, 0.48);
-      max-height: 52px;
+      background: rgba(14, 17, 24, 0.56);
       overflow: hidden;
     }
-    .collapsed-bar {
+    .dialogue-sheet.study-ready.collapsed {
+      border-color: rgba(229, 147, 58, 0.62);
+      box-shadow: 0 8px 28px rgba(229, 147, 58, 0.22);
+    }
+    .sheet-collapsible {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, margin-top 0.26s ease;
+      margin-top: 8px;
+    }
+    .dialogue-sheet.collapsed .sheet-collapsible {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      pointer-events: none;
+    }
+    .sheet-collapsible-inner {
+      overflow: hidden;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      width: 100%;
-    }
-    .collapsed-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-    .collapsed-name {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-    }
-    .collapsed-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 0;
     }
 
     .speaker-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: nowrap;
+      gap: 6px;
+      min-height: 26px;
+      width: 100%;
     }
 
     .speaker-tag {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 13px;
+      gap: 5px;
+      font-size: 12px;
       font-weight: 700;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    .speaker-name-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .speaker-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
     }
     .register-chip {
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 600;
-      padding: 2px 7px;
+      padding: 1.5px 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.1);
       color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 86px;
     }
 
     .audio-controls {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 5px;
+      flex-wrap: nowrap;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
+    .study-nudge-btn {
+      appearance: none;
+      border: 1px solid rgba(229, 147, 58, 0.72);
+      background: rgba(229, 147, 58, 0.24);
+      color: #ffe2bd;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.2;
+      animation: nudgePulse 1.8s ease-in-out infinite;
+    }
+    .study-nudge-btn:hover { background: rgba(229, 147, 58, 0.36); }
+    @keyframes nudgePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(229, 147, 58, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(229, 147, 58, 0); }
+    }
+
+    .sheet-collapsed-only { display: none; }
+    .dialogue-sheet.collapsed .sheet-collapsed-only { display: inline-flex; }
+    .dialogue-sheet.collapsed .sheet-expanded-only { display: none; }
+
     .ko-line {
-      font-size: 17px;
-      line-height: 1.55;
+      font-size: 16.5px;
+      line-height: 1.52;
       font-weight: 600;
       color: #ffffff;
       letter-spacing: 0.01em;
@@ -761,10 +802,12 @@
       background: #e5933a;
       color: #16120c;
       font-weight: 700;
-      font-size: 13px;
-      padding: 9px 18px;
+      font-size: 12px;
+      padding: 7px 14px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: filter 0.18s, transform 0.12s;
     }
     .primary-btn:hover { filter: brightness(1.08); }
@@ -775,10 +818,12 @@
       background: rgba(255, 255, 255, 0.06);
       color: var(--text-main);
       font-weight: 600;
-      font-size: 12px;
-      padding: 8px 13px;
+      font-size: 11.5px;
+      padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .secondary-btn:hover { background: rgba(255, 255, 255, 0.12); }
 
@@ -1027,18 +1072,50 @@
     .tiny-btn {
       appearance: none;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text-main);
-      font-size: 11px;
-      padding: 5px 9px;
-      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 7px;
+      border-radius: 7px;
       cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.25;
+      flex-shrink: 0;
     }
-    .tiny-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .tiny-btn:hover { background: rgba(255, 255, 255, 0.16); }
     .tiny-btn.active {
       background: rgba(229, 147, 58, 0.22);
       border-color: rgba(229, 147, 58, 0.55);
       color: #ffd59e;
+    }
+    .dialogue-sheet.non-collapsible { gap: 8px; }
+    .study-example.playable {
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .study-example.playable:hover {
+      background: rgba(229, 147, 58, 0.12);
+      border-color: rgba(229, 147, 58, 0.4);
+    }
+    .reg-row.playable {
+      cursor: pointer;
+      align-items: center;
+      transition: background 0.15s;
+    }
+    .reg-row.playable:hover {
+      background: rgba(229, 147, 58, 0.14);
+    }
+    .reg-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
     }
 
     .audio-toast {
@@ -1102,7 +1179,7 @@
         <span class="chapter-title" id="topTitle">屋塔房甦醒與敬語修羅場</span>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="btnLang" title="切換字幕語言">繁+EN</button>
+        <button class="icon-btn" id="btnLang" title="切換字幕語言">無字幕</button>
         <button class="icon-btn" id="btnSpeed" title="切換語速">1.0x</button>
         <button class="icon-btn" id="btnNotebook" title="學習紀錄冊（生字／文法）">紀錄 <span class="badge-dot" id="notebookCount">0</span></button>
         <button class="icon-btn" id="btnAssets" title="套用真人角色劇照或 9:16 影片">素材</button>
@@ -1434,8 +1511,11 @@
                 isCorrect: true,
                 ko: "안녕하십니까? 저는 이 옥탑방에 사는 새 입주자입니다.",
                 hintZh: "以正式敬語自我介紹",
+                hintEn: "Introduce yourself in formal polite Korean",
                 reactionSpeaker: "taehyun",
                 reactionPreset: "warm",
+                reactionCue: "act1_b01_taehyun_pass.mp4",
+                reactionIdleCue: "act1_b01_taehyun_1c.mp4",
                 reactionKo: "…예의가 바르시군요. 좋습니다. 이 방에서 편히 쉬십시오.",
                 reactionZh: "……您很有禮貌。很好，請在這間房裡安心休息。（他微不可察地放緩眉宇，替你調高了暖氣。）",
                 reactionEn: "...How polite. Very well. Please rest comfortably in this flat."
@@ -1445,8 +1525,11 @@
                 isCorrect: false,
                 ko: "안녕! 여기 물 줘.",
                 hintZh: "學剛才敏俊的輕鬆口氣說話",
+                hintEn: "Mirror Minjun's casual tone",
                 reactionSpeaker: "taehyun",
                 reactionPreset: "shock",
+                reactionCue: "act1_b01_taehyun_mistake.mp4",
+                reactionIdleCue: "act1_b01_taehyun_1c.mp4",
                 reactionKo: "…방금 저한테 반말을 하신 겁니까?! 민준 씨, 지금 당장 설명하십시오!",
                 reactionZh: "……您剛才竟然對我說半語嗎？！河敏俊，立刻給我解釋清楚！（敏俊當場九十度鞠躬求饒，道允連忙端茶解圍。）",
                 reactionEn: "...Did you just speak casually to me?! Minjun, explain yourself at once!",
@@ -1462,11 +1545,13 @@
                   setupZh: "昨天交給您的租約填好了嗎？今天要是再像昨天那樣說話可就傷腦筋了。",
                   setupEn: "Have you completed the tenancy agreement? I trust we shan't repeat yesterday's slip.",
                   promptZh: "拿著簽好字的房屋租約迎面遇上姜泰賢，這次用正確的正式敬語把文件交給他吧！",
+                  promptEn: "You run into Kang Taehyun with the signed lease. Hand it over using proper formal Korean!",
                   options: [
                     {
                       isCorrect: true,
                       ko: "안녕하십니까, 대표님. 여기 서류 확인해 주십시오.",
                       hintZh: "正式敬語問候＋請他確認文件",
+                      hintEn: "Formal greeting + politely ask him to review the lease",
                       reactionKo: "아주 정확합니다. 어제보다 훨씬 나아지셨군요.",
                       reactionZh: "非常精準。比昨天進步多了。（他微微頷首，收下租約。）",
                       reactionEn: "Spot on. Much improved since yesterday."
@@ -1475,6 +1560,7 @@
                       isCorrect: false,
                       ko: "안녕, 태현! 서류 봐!",
                       hintZh: "直接叫名字遞給他",
+                      hintEn: "Call him by his first name casually",
                       reactionKo: "…호흡을 가다듬겠습니다. '안녕하십니까, 확인해 주십시오'입니다. 꼭 기억하십시오.",
                       reactionZh: "……我深呼吸一下。是「안녕하십니까, 확인해 주십시오」，請務必牢記。",
                       reactionEn: "...Allow me a deep breath. It is '안녕하십니까, 확인해 주십시오.' Please remember it."
@@ -1548,6 +1634,7 @@
                     isCorrect: true,
                     ko: "응, 저것은 의자야? 의자하고 탁자가 있어서 좋아! 근데 텔레비전은 없어?",
                     hintZh: "用 저것、하고 與 없어 自然提問",
+                    hintEn: "Ask naturally with 저것, 하고, and 없어",
                     reactionKo: "오, 완전 정확해! 텔레비전은 없어, 대신 내가 밤마다 떠들어 줄게!",
                     reactionZh: "喔，完全正確！電視是沒有啦，不過我每晚負責陪你聊天！",
                     reactionEn: "Spot on! No telly, I'm afraid—so I'll keep you entertained every night instead!"
@@ -1556,6 +1643,7 @@
                     isCorrect: false,
                     ko: "응, 이것 텔레비전 안 있어요?",
                     hintZh: "把「沒有」直譯成 안 있어요",
+                    hintEn: "Literally translated 'not have' as 안 있어요",
                     reactionKo: "하하, 잠깐! '안 있어요'가 아니라 '없어'야! 바나나우유부터 마시고 천천히 가자.",
                     reactionZh: "哈哈，等一下！不是「안 있어요」，「沒有」要直接說「없어」啦！先喝香蕉牛奶慢慢來。",
                     reactionEn: "Haha, hold on! It's '없어', not '안 있어요'! Have some banana milk first.",
@@ -1571,11 +1659,13 @@
                       setupZh: "喔，在便利商店買了飯捲，你看看袋子裡面有什麼餐具？",
                       setupEn: "Bought some kimbap from the convenience shop—have a look what's inside the bag!",
                       promptZh: "這次別再說 안 있어요 囉！用正確的 있다 / 없다 問問有沒有筷子和湯匙。",
+                      promptEn: "Don't say 안 있어요 this time! Use 있다 / 없다 to ask about chopsticks and a spoon.",
                       options: [
                         {
                           isCorrect: true,
                           ko: "이것은 젓가락이야? 저기 숟가락하고 휴지도 있어?",
                           hintZh: "使用 이것은、하고 與 있어",
+                          hintEn: "Use 이것은 (this), 하고 (and), and 있어",
                           reactionKo: "이야, 완벽하게 기억했네! 응, 다 있어! 같이 먹자!",
                           reactionZh: "哇，完全記住了呢！對，全都有！我們開動吧！",
                           reactionEn: "You remembered it brilliantly! Yep, we've got everything. Let's tuck in!"
@@ -1584,6 +1674,7 @@
                           isCorrect: false,
                           ko: "숟가락 안 있어요?",
                           hintZh: "再次誤用 안 있어요",
+                          hintEn: "Misused 안 있어요 again",
                           reactionKo: "에이, 또 '안 있어요'! '없어?'라고 해 봐—다음엔 꼭 맞추기다!",
                           reactionZh: "欸，又說「안 있어요」啦！記得是「없어?」，下次一定答對喔！",
                           reactionEn: "Oi, not '안 있어요' again! Remember it's '없어?'!"
@@ -1643,6 +1734,7 @@
                     isCorrect: true,
                     ko: "지금 카페에 있어요. 여기 카페에서 한국어를 공부해서 좋아요.",
                     hintZh: "靜態存在用 에，動作場所用 에서",
+                    hintEn: "Static location 에 vs action location 에서",
                     reactionKo: "와, '에'하고 '에서'를 벌써 완벽하게 쓰네요. 다음에도 모르는 말 있으면 제일 먼저 나한테 물어봐요.",
                     reactionZh: "哇，你已經把「에」跟「에서」用得這麼完美了。下次有不懂的話，也要第一個來問我喔。",
                     reactionEn: "My word, you've mastered 에 and 에서 already. Next time you encounter an unfamiliar word, come ask me first."
@@ -1651,6 +1743,7 @@
                     isCorrect: false,
                     ko: "지금 카페에서 있어요. 여기 카페에 공부해요.",
                     hintZh: "把 에 與 에서 對調了",
+                    hintEn: "Swapped 에 and 에서",
                     reactionKo: "후후, 두 개가 살짝 바뀌었어요. 그냥 있을 때는 '카페에', 무언가 할 때는 '카페에서'예요. 천천히 해도 괜찮아요.",
                     reactionZh: "呵呵，兩個稍微對調了喔。單純待著用「카페에」，做動作時用「카페에서」。慢慢來沒關係。",
                     reactionEn: "Heh, those two were swapped. Use 에 for simply being somewhere, and 에서 for doing an action there.",
@@ -1666,11 +1759,13 @@
                       setupZh: "喔，信箱裡有新信來了呢！這封信你打算在哪裡讀呀？",
                       setupEn: "Oh, there's a new letter in the postbox! Where will you read it?",
                       promptZh: "區分靜態位置（在信箱裡）與動作場所（在房間裡讀）回答道允吧！",
+                      promptEn: "Distinguish static location (in the postbox) and action location (read in the room) for Doyun!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "편지가 우체통에 있어요. 그리고 저는 방에서 읽어요.",
                           hintZh: "우체통에 있어요 ＋ 방에서 읽어요",
+                          hintEn: "우체통에 있어요 (in mailbox) + 방에서 읽어요 (read in room)",
                           reactionKo: "완벽해요! 이제 장소 조사는 걱정 없겠네요.",
                           reactionZh: "太完美了！這下場所助詞完全不用擔心了呢。",
                           reactionEn: "Spotless! Location particles won't trouble you any longer."
@@ -1679,6 +1774,7 @@
                           isCorrect: false,
                           ko: "편지가 우체통에서 있어요. 방에 읽어요.",
                           hintZh: "再次對調 에 與 에서",
+                          hintEn: "Swapped 에 and 에서 again",
                           reactionKo: "아까처럼 살짝 헷갈렸네요. '있다'는 에, '읽다'는 에서예요!",
                           reactionZh: "跟剛才一樣稍微搞混了呢。「있다」搭 에，「읽다」搭 에서 喔！",
                           reactionEn: "Mixed up just as before—pair 있다 with 에, and 읽다 with 에서!"
@@ -1738,6 +1834,7 @@
                     isCorrect: true,
                     ko: "네, 알겠습니다. 대표님 사무실은 몇 층에 있습니까?",
                     hintZh: "全句維持 하십시오체（-습니다 / -습니까?）",
+                    hintEn: "Keep formal 하십시오체 (-습니다 / -습니까?) throughout",
                     reactionKo: "정확한 표현입니다. 제 서재는 3층에 있습니다. 계단 조심하십시오.",
                     reactionZh: "非常精準的表達。我的書房在三樓。上下樓梯請小心。（他順手替你按亮了感應燈。）",
                     reactionEn: "Most accurate. My study is on the third floor. Mind the stairs."
@@ -1746,6 +1843,7 @@
                     isCorrect: false,
                     ko: "네, 알아요. 대표님 방은 어디에 있어?",
                     hintZh: "句尾不小心掉回半語",
+                    hintEn: "Dropped into casual speech at the end",
                     reactionKo: "…문장 끝에서 갑자기 반말로 떨어지셨군요. '어디에 있습니까?'라고 끝까지 유지하십시오.",
                     reactionZh: "……您在句尾突然掉回半語了。請從頭到尾維持「어디에 있습니까?」。（他雖推了推眼鏡，仍把三樓門牌寫在名片背面遞給你。）",
                     reactionEn: "...Your register dropped to casual at the end. Please maintain '어디에 있습니까?' throughout.",
@@ -1761,11 +1859,13 @@
                       setupZh: "我上來確認今晚暖氣是否運作正常。您記得鍋爐室的位置嗎？",
                       setupEn: "I came up to check the heating. Do you recall where the boiler room is?",
                       promptZh: "保持完整正式敬語向姜泰賢確認鍋爐室位置！",
+                      promptEn: "Keep full formal Korean when asking Kang Taehyun about the boiler room!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "대표님, 보일러실은 저쪽에 있습니까? 여기가 맞습니까?",
                           hintZh: "全程使用 -습니까? 提問",
+                          hintEn: "Ask using formal -습니까? throughout",
                           reactionKo: "정확합니다. 아주 깔끔하게 익히셨군요.",
                           reactionZh: "完全正確。您學得非常俐落。",
                           reactionEn: "Precisely. You've learnt that most cleanly."
@@ -1774,6 +1874,7 @@
                           isCorrect: false,
                           ko: "보일러실은 저기 있어?",
                           hintZh: "再次使用半語",
+                          hintEn: "Slipped back into casual speech",
                           reactionKo: "다시 한 번 말씀드립니다. '저쪽에 있습니까?'입니다.",
                           reactionZh: "再提醒您一次，是「저쪽에 있습니까?」。",
                           reactionEn: "Once more: it is '저쪽에 있습니까?'."
@@ -1833,6 +1934,7 @@
                     isCorrect: true,
                     ko: "여기에 책이 많고 정말 조용해요. 이 등불도 멋있어요.",
                     hintZh: "用 -고 連接「書很多」與「很安靜」",
+                    hintEn: "Connect 'many books' and 'quiet' with -고",
                     reactionKo: "…눈이 밝구나. 서고의 밤을 이해하는 자는 드물다. 가끔 올라와도 좋다.",
                     reactionZh: "……眼光倒是不錯。懂得書庫夜晚的人很少。偶爾上來坐坐也無妨。（他唇角勾起極淡的弧度。）",
                     reactionEn: "...A discerning eye. Few appreciate the quiet of the archive. You may visit occasionally."
@@ -1841,6 +1943,7 @@
                     isCorrect: false,
                     ko: "여기 책이 없고 시끄러워요.",
                     hintZh: "反義詞記反了（沒有書又吵鬧）",
+                    hintEn: "Mixed up antonyms (no books and noisy)",
                     reactionKo: "눈앞에 책이 천 권인데 없다고 하다니. 흥미로운 농담이다.",
                     reactionZh: "眼前明明有一千本書，卻說沒有。真是有趣的笑話。（他把「많다」與「조용하다」寫在書籤上交給你。）",
                     reactionEn: "A thousand volumes before your eyes, yet you claim there are none. An intriguing jest.",
@@ -1856,11 +1959,13 @@
                       setupZh: "抬頭看看今晚的夜空吧。你眼裡看見了什麼？",
                       setupEn: "Gaze up at tonight's sky. What do you see?",
                       promptZh: "用正確的 많다 ＋ -고 讚美今晚星星很多、微風涼爽！",
+                      promptEn: "Use 많다 + -고 to compliment the starry sky and cool breeze!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "오늘 밤하늘에 별이 많고 바람이 시원해요.",
                           hintZh: "별이 많고 ＋ 바람이 시원해요",
+                          hintEn: "별이 많고 (many stars) + 바람이 시원해요 (cool breeze)",
                           reactionKo: "…이제 제법 정확히 표현하는구나. 고요하고 좋은 밤이다.",
                           reactionZh: "……如今表達得頗為精準了。真是寧靜美好的夜晚。",
                           reactionEn: "...Quite articulate now. A serene and pleasant night."
@@ -1869,6 +1974,7 @@
                           isCorrect: false,
                           ko: "별이 없고 시끄러워요.",
                           hintZh: "再次說反",
+                          hintEn: "Mixed up the antonyms again",
                           reactionKo: "허허, 또 반대로 말했구나. '많고 시원해요'를 기억하거라.",
                           reactionZh: "呵呵，又說反了呢。記住是「많고 시원해요」。",
                           reactionEn: "Heh, backwards again. Remember '많고 시원해요'."
@@ -1960,6 +2066,7 @@
                 isCorrect: true,
                 ko: "네, 대표님! 이쪽에 앉으십시오. 아이스 아메리카노 한 잔 곧 드리겠습니다.",
                 hintZh: "使用 -(으)십시오 ＋ 固有數詞量詞 한 잔",
+                hintEn: "Use -(으)십시오 + native Korean counter 한 잔",
                 reactionSpeaker: "taehyun",
                 reactionPreset: "warm",
                 reactionKo: "아주 깔끔한 응대입니다. 어제보다 훨씬 좋아졌습니다.",
@@ -1971,6 +2078,7 @@
                 isCorrect: false,
                 ko: "네, 여기 앉아! 아이스 아메리카노 일 잔 줄게!",
                 hintZh: "不小心用了半語與漢字數詞 일 잔",
+                hintEn: "Accidental casual speech + Sino-Korean 일 잔",
                 reactionSpeaker: "taehyun",
                 reactionPreset: "shock",
                 reactionKo: "…'일 잔'이 아니라 '한 잔'입니다. 그리고 손님에게 '앉아'라고 하시면 안 됩니다!",
@@ -1988,11 +2096,13 @@
                   setupZh: "向麵包坊老闆娘親自點兩個牛角包／可頌和一瓶牛奶看看吧？",
                   setupEn: "Try ordering two croissants and a bottle of milk directly from the baker!",
                   promptZh: "使用固有數詞量詞（두 개 / 한 병）與 주세요 禮貌點餐！",
+                  promptEn: "Order politely with native Korean counters (두 개 / 한 병) and 주세요!",
                   options: [
                     {
                       isCorrect: true,
                       ko: "사장님, 빵 두 개하고 우유 한 병 주세요.",
                       hintZh: "두 개 ＋ 한 병 ＋ 주세요",
+                      hintEn: "두 개 (two) + 한 병 (one bottle) + 주세요",
                       reactionKo: "완벽해요! 발음도 아주 자연스러웠어요.",
                       reactionZh: "太完美了！發音也非常自然呢。",
                       reactionEn: "Splendid! Your pronunciation was thoroughly natural."
@@ -2001,6 +2111,7 @@
                       isCorrect: false,
                       ko: "빵 이 개하고 우유 일 병 줘!",
                       hintZh: "漢字數詞＋半語",
+                      hintEn: "Sino-Korean counter + casual speech",
                       reactionKo: "후후, '두 개, 한 병 주세요'예요. 빵집에서도 고유어 숫자를 써요!",
                       reactionZh: "呵呵，是「두 개, 한 병 주세요」喔！買麵包也要用固有數詞！",
                       reactionEn: "Heh, it's '두 개, 한 병 주세요'. Use native Korean numbers with counters!"
@@ -2074,6 +2185,7 @@
                     isCorrect: true,
                     ko: "와, 진짜 맛있겠다! 아까 카페에서 일해서 배고팠어. 같이 먹자!",
                     hintZh: "過去式 배고팠어 ＋ 共動 먹자",
+                    hintEn: "Past tense 배고팠어 + suggestion 먹자",
                     reactionKo: "오, 반말 완전 자연스러운데?! 좋아, 내가 쏠게! 다음엔 떡볶이도 만들어 줄게!",
                     reactionZh: "喔，半語超自然的耶？！好，今晚我請客！下次我也做辣炒年糕給你吃！",
                     reactionEn: "Whoa, your casual Korean sounds totally natural! Right, it's on me tonight!"
@@ -2082,6 +2194,7 @@
                     isCorrect: false,
                     ko: "와, 맛있었어요! 아까 밥 이 인분 만들어요?",
                     hintZh: "還沒吃卻用了過去式＋漢字數詞 이 인분",
+                    hintEn: "Used past tense before eating + Sino-Korean 이 인분",
                     reactionKo: "에이, 아직 안 먹었는데 벌써 '맛있었어요' 하면 어떡해! 그리고 '두 인분'이야!",
                     reactionZh: "欸，都還沒吃怎麼就說過去式「很好吃」啦！而且是「두 인분」喔！",
                     reactionEn: "Oi, you haven't even tasted it yet! And it's '두 인분', not '이 인분'!",
@@ -2097,11 +2210,13 @@
                       setupZh: "喂，煮拉麵的水滾了！你剛才買了幾顆蛋？一起放進去好嗎？",
                       setupEn: "Water's boiling! How many eggs did you buy? Shall we pop them in?",
                       promptZh: "正確使用過去式 샀어 與固有數詞量詞 두 개 回覆敏俊！",
+                      promptEn: "Reply to Minjun using past tense 샀어 and native counter 두 개!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "아까 계란 두 개 샀어! 같이 넣을까?",
                           hintZh: "두 개 ＋ 샀어 ＋ -(으)ㄹ까?",
+                          hintEn: "두 개 (two) + 샀어 (bought) + -(으)ㄹ까? (shall we?)",
                           reactionKo: "오예, 완벽해! 오늘 야식은 진짜 성공이다!",
                           reactionZh: "耶，太完美了！今晚宵夜絕對大成功！",
                           reactionEn: "Brilliant! Tonight's midnight feast is a triumph!"
@@ -2110,6 +2225,7 @@
                           isCorrect: false,
                           ko: "계란 이 개 사요!",
                           hintZh: "誤用漢字數詞與現在式",
+                          hintEn: "Misused Sino-Korean counter and present tense",
                           reactionKo: "야, 또 '이 개'! '두 개 샀어'야!",
                           reactionZh: "喂，又說「이 개」！是「두 개 샀어」啦！",
                           reactionEn: "Not '이 개' again! It's '두 개 샀어'!"
@@ -2169,6 +2285,7 @@
                     isCorrect: true,
                     ko: "카페에서 커피를 마셔요. 도윤 형, 빵 한 개 더 주세요.",
                     hintZh: "動作場所 카페에서 ＋ 量詞 한 개",
+                    hintEn: "Action location 카페에서 + counter 한 개",
                     reactionKo: "완벽해요! 여기, 제일 노릇하게 구워진 걸로 골라 줄게요.",
                     reactionZh: "太完美了！給，我挑了一塊烤得最金黃的給你。",
                     reactionEn: "Flawless! Here, I've picked the most golden-baked one for you."
@@ -2177,6 +2294,7 @@
                     isCorrect: false,
                     ko: "카페에 커피를 마셔요. 빵 일 개 주세요.",
                     hintZh: "陷阱 T02：誤用 에 與 일 개",
+                    hintEn: "Trap T02: misused 에 and Sino-Korean 일 개",
                     reactionKo: "후후, 카페에 들어가서, 카페에서 마시는 거예요. 그리고 빵은 '한 개'예요.",
                     reactionZh: "呵呵，先走進咖啡館，再在咖啡館裡喝喔！而且麵包是「한 개」。",
                     reactionEn: "Heh, you enter the café (에) and drink in the café (에서). And it's '한 개'!",
@@ -2192,11 +2310,13 @@
                       setupZh: "哇，這間小吃攤的炒年糕好香！你在這裡想吃什麼？",
                       setupEn: "Oh, the tteokbokki at this snack stall smells lovely! What shall we have here?",
                       promptZh: "用正確的 에서 與固有數詞量詞 두 개 點餐吧！",
+                      promptEn: "Order with action location 에서 and native counter 두 개!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "분식집에서 떡볶이를 먹어요. 어묵 두 개 주세요.",
                           hintZh: "분식집에서 ＋ 두 개 주세요",
+                          hintEn: "분식집에서 (at snack bar) + 두 개 주세요",
                           reactionKo: "아주 완벽해요! 따뜻한 어묵 국물도 같이 마셔요.",
                           reactionZh: "非常完美！熱騰騰的魚糕湯也一起喝喔。",
                           reactionEn: "Spotless! Have some warm broth with it too."
@@ -2205,6 +2325,7 @@
                           isCorrect: false,
                           ko: "분식집에 떡볶이를 먹어요. 어묵 이 개 주세요.",
                           hintZh: "再次誤用 에 與 이 개",
+                          hintEn: "Misused 에 and Sino-Korean 이 개 again",
                           reactionKo: "먹는 장소는 '분식집에서', 개수는 '두 개'예요!",
                           reactionZh: "吃東西的場所是「분식집에서」，個數是「두 개」喔！",
                           reactionEn: "Eating location takes 에서, and two pieces is 두 개!"
@@ -2264,6 +2385,7 @@
                     isCorrect: true,
                     ko: "내일 여덟 시 삼십 분에 일어납니다. 대표님, 이 시간표를 확인해 주십시오.",
                     hintZh: "여덟 시（固有）＋ 삼십 분（漢字）＋ 주십시오",
+                    hintEn: "여덟 시 (native) + 삼십 분 (Sino-Korean) + 주십시오",
                     reactionKo: "여덟 시 삼십 분… 아주 바람직합니다. 내일 아침 난방은 일곱 시에 켜 두겠습니다.",
                     reactionZh: "八點三十分……非常值得嘉許。明天早上七點我會先替您打開暖氣。",
                     reactionEn: "Half past eight... most commendable. I shall switch on the heating at seven."
@@ -2272,6 +2394,7 @@
                     isCorrect: false,
                     ko: "내일 팔 시 서른 분에 일어나요. 이거 봐 주세요.",
                     hintZh: "小時與分鐘的數字系統顛倒了",
+                    hintEn: "Swapped native hours and Sino-Korean minutes",
                     reactionKo: "잠시만요. 시간은 '여덟 시', 분은 '삼십 분'입니다. 숫자가 완전히 거꾸로 되었습니다.",
                     reactionZh: "請稍等。小時是「여덟 시」，分鐘是「삼십 분」，您的數字完全顛倒了！",
                     reactionEn: "One moment. Hours use native Korean (여덟 시) and minutes Sino-Korean (삼십 분).",
@@ -2287,11 +2410,13 @@
                       setupZh: "請問現在大廳的掛鐘指著幾點幾分？",
                       setupEn: "What time does the lobby clock read right now?",
                       promptZh: "看著指向 7:20 的掛鐘，正確報時並請姜代表先上樓！",
+                      promptEn: "Read 7:20 on the lobby clock properly and invite Mr Kang upstairs!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "지금 일곱 시 이십 분입니다. 대표님, 먼저 올라가십시오.",
                           hintZh: "일곱 시 이십 분 ＋ 올라가십시오",
+                          hintEn: "일곱 시 이십 분 (7:20) + 올라가십시오 (please go up)",
                           reactionKo: "정확합니다. 이제 시간 표현은 완벽하시군요.",
                           reactionZh: "完全正確，現在報時已經無懈可擊了。",
                           reactionEn: "Precisely right. Your time expressions are spotless."
@@ -2300,6 +2425,7 @@
                           isCorrect: false,
                           ko: "칠 시 스무 분이에요.",
                           hintZh: "再次顛倒數字系統",
+                          hintEn: "Swapped native and Sino-Korean numbers again",
                           reactionKo: "'일곱 시 이십 분'입니다. 천천히 다시 익히십시오.",
                           reactionZh: "是「일곱 시 이십 분」，請慢慢再記熟一次。",
                           reactionEn: "It is '일곱 시 이십 분'. Take your time reviewing it."
@@ -2359,6 +2485,7 @@
                     isCorrect: true,
                     ko: "아까 저녁을 먹었어요. 지금은 따뜻한 녹차 한 잔 주세요.",
                     hintZh: "過去式 먹었어요 ＋ 한 잔 주세요",
+                    hintEn: "Past tense 먹었어요 + 한 잔 주세요",
                     reactionKo: "…옳은 선택이다. 자, 받거라. 차는 식기 전에 마시는 법이다.",
                     reactionZh: "……明智的選擇。拿去吧。茶就該趁熱喝。（他順手把杯麵悄悄推到了桌子最角落。）",
                     reactionEn: "...A wise choice. Take it. Tea ought to be drunk whilst warm."
@@ -2367,6 +2494,7 @@
                     isCorrect: false,
                     ko: "지금 녹차 일 잔 마셨어요.",
                     hintZh: "還沒喝就說過去式＋漢字數詞 일 잔",
+                    hintEn: "Used past tense before drinking + Sino-Korean 일 잔",
                     reactionKo: "아직 찻잔에 입도 대지 않았는데 벌써 마셨다니. 시간을 앞서가는구나. '한 잔'이다.",
                     reactionZh: "茶杯都還沒沾唇，卻說已經喝完了。你倒是走在時間前頭呢。是「한 잔」。",
                     reactionEn: "The cup has yet to touch your lips, yet you claim it drunk. Ahead of time, are we? It is '한 잔'.",
@@ -2382,11 +2510,13 @@
                       setupZh: "看來你從樓下買了點東西上來。茶杯準備了幾杯？",
                       setupEn: "It appears you brought treats from downstairs. How many cups of tea have you prepared?",
                       promptZh: "使用過去式 샀어요 與固有數詞 두 잔 回覆白延宇！",
+                      promptEn: "Reply to Baek Yeonwoo with past tense 샀어요 and native 두 잔!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "아까 카페에서 과자를 샀어요. 차 두 잔 여기 있어요.",
                           hintZh: "샀어요 ＋ 두 잔",
+                          hintEn: "샀어요 (bought) + 두 잔 (two cups)",
                           reactionKo: "…정확하구나. 마침 차가 잘 우러났다. 앉거라.",
                           reactionZh: "……頗為精準。茶正好泡開了，坐吧。",
                           reactionEn: "...Most accurate. The tea has steeped nicely. Sit."
@@ -2395,6 +2525,7 @@
                           isCorrect: false,
                           ko: "과자를 사요. 차 이 잔 있어요.",
                           hintZh: "誤用現在式與 이 잔",
+                          hintEn: "Misused present tense and Sino-Korean 이 잔",
                           reactionKo: "이미 사 왔으니 '샀어요', 그리고 '두 잔'이다.",
                           reactionZh: "既已買來當說「샀어요」，且是「두 잔」。",
                           reactionEn: "Already bought takes 샀어요, and two cups is 두 잔."
@@ -2476,6 +2607,7 @@
                 isCorrect: true,
                 ko: "아줌마, 두 시에 갈 거예요. 사과 세 개 주세요! 조금 깎아 주세요.",
                 hintZh: "固有數詞 두 시 ＋ 세 개 ＋ 殺價 깎아 주세요",
+                hintEn: "Native 두 시 + 세 개 + bargain 깎아 주세요",
                 reactionSpeaker: "minjun",
                 reactionPreset: "warm",
                 reactionKo: "우와! 아줌마가 하나 더 덤으로 주셨어! 너 진짜 시장 체질이다!",
@@ -2487,6 +2619,7 @@
                 isCorrect: false,
                 ko: "아줌마, 이 시에 사과 삼 개 주세요.",
                 hintZh: "陷阱 T03：把小時與個數誤用成漢字數詞",
+                hintEn: "Trap T03: used Sino-Korean numbers for hour & item count",
                 reactionSpeaker: "minjun",
                 reactionPreset: "shock",
                 reactionKo: "이 시?! 야, 새벽 두 시에 사과를 세 개나 먹는다고?! '두 시, 세 개'야!",
@@ -2504,11 +2637,13 @@
                   setupZh: "喂，我們約好傍晚六點一起吃飯對吧？三瓶飲料換你開口買看看！",
                   setupEn: "We're having dinner at six, right? Try asking for three bottles of drinks!",
                   promptZh: "使用固有數詞報出「六點鐘（여섯 시）」與「三瓶（세 병）」！",
+                  promptEn: "Use native Korean numbers for 6 o'clock (여섯 시) and three bottles (세 병)!",
                   options: [
                     {
                       isCorrect: true,
                       ko: "여섯 시에 음료수 세 병 주세요.",
                       hintZh: "여섯 시 ＋ 세 병 주세요",
+                      hintEn: "여섯 시 (6 o'clock) + 세 병 주세요 (3 bottles please)",
                       reactionKo: "완전 완벽해! 이제 숫자 헷갈릴 일 없겠다!",
                       reactionZh: "完全正確！這下再也不會搞混數字了！",
                       reactionEn: "Absolutely spot on! You've cracked Korean numbers!"
@@ -2517,6 +2652,7 @@
                       isCorrect: false,
                       ko: "육 시에 음료수 삼 병 주세요.",
                       hintZh: "再次誤用漢字數詞",
+                      hintEn: "Misused Sino-Korean numbers again",
                       reactionKo: "아이고, 또 육 시 삼 병! '여섯 시 세 병'으로 꼭 기억해!",
                       reactionZh: "哎呀，又說陸點參瓶啦！記得是「여섯 시 세 병」！",
                       reactionEn: "Oh dear, Sino-Korean again! Remember it's '여섯 시 세 병'!"
@@ -2602,6 +2738,7 @@
                     isCorrect: true,
                     ko: "비가 많이 와서 못 나가지만, 휴일에 맑으면 같이 남산에 가고 싶어!",
                     hintZh: "原因 -아서 ＋ 轉折 -지만 ＋ 假設 -(으)면 ＋ -고 싶어",
+                    hintEn: "Cause -아서 + contrast -지만 + if -(으)면 + -고 싶어",
                     reactionKo: "오, 약속한 거다?! 비 그치면 바로 김밥 싸서 출발하자! 너랑 가면 무조건 재미있지!",
                     reactionZh: "喔，說好了喔？！雨一停我們就包飯捲出發！跟你去絕對超好玩！",
                     reactionEn: "Oi, that's a promise! The moment it clears, we'll pack kimbap and head straight out!"
@@ -2610,6 +2747,7 @@
                     isCorrect: false,
                     ko: "비가 오니까 가고 싶었어, 맑아서 갈 거야.",
                     hintZh: "假設條件誤用成原因 -아서",
+                    hintEn: "Misused cause -아서 instead of conditional -(으)면",
                     reactionKo: "잠깐, 맑으면 갈 거라는 거지? 조건은 '맑으면'이야! 일단 수건으로 머리부터 닦아!",
                     reactionZh: "等一下，你是說「如果放晴」才去吧？假設條件要用「맑으면」啦！",
                     reactionEn: "Hold on—for 'if it's sunny', use '맑으면'! Here, dry your hair first.",
@@ -2625,11 +2763,13 @@
                       setupZh: "哇，終於放晴了！如果今晚也晴朗，你想做什麼？",
                       setupEn: "Brilliant, the sun's finally out! If it stays clear tonight, what do you fancy doing?",
                       promptZh: "使用假設條件 맑으면 與願望 -고 싶어 回覆敏俊！",
+                      promptEn: "Reply to Minjun with conditional 맑으면 and wish -고 싶어!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "오늘 날씨가 맑으면 저녁에 같이 산책하고 싶어.",
                           hintZh: "맑으면 ＋ 산책하고 싶어",
+                          hintEn: "맑으면 (if sunny) + 산책하고 싶어 (want to walk)",
                           reactionKo: "좋아! 저녁 먹고 바로 산책 나가자!",
                           reactionZh: "好耶！吃飽晚飯就出發去散步！",
                           reactionEn: "Lovely! Let's head out for a stroll right after supper!"
@@ -2638,6 +2778,7 @@
                           isCorrect: false,
                           ko: "날씨가 맑아서 산책했어.",
                           hintZh: "未表假設與願望",
+                          hintEn: "Missing conditional -(으)면 and wish -고 싶어",
                           reactionKo: "조건은 '맑으면', 하고 싶을 땐 '산책하고 싶어'야!",
                           reactionZh: "條件是「맑으면」，想做某事是「산책하고 싶어」喔！",
                           reactionEn: "Use 맑으면 for 'if sunny' and -고 싶어 for 'want to'!"
@@ -2697,6 +2838,7 @@
                     isCorrect: true,
                     ko: "밖은 춥지만 도윤 형하고 이야기하니까 따뜻해요. 저도 생강차를 만들고 싶어요.",
                     hintZh: "-지만 ＋ -(으)니까 ＋ -고 싶어요",
+                    hintEn: "Use -지만 (but) + -(으)니까 (because) + -고 싶어요 (want to)",
                     reactionKo: "그렇게 말해 줘서 고마워요. 비 오는 밤에 같이 앉아 있으니까 마음이 놓여요.",
                     reactionZh: "謝謝你這麼說。下雨的夜晚能這樣一起坐著，我安心多了。",
                     reactionEn: "Thank you for saying that. Sitting here together on a rainy evening puts my mind at ease."
@@ -2705,6 +2847,7 @@
                     isCorrect: false,
                     ko: "밖은 춥고 도윤 형하고 이야기해서 추워요.",
                     hintZh: "前後語意沒轉折反而說更冷了",
+                    hintEn: "No contrast — accidentally said it feels even colder",
                     reactionKo: "어머, 나랑 이야기해서 더 추워졌어요? '춥지만 따뜻해요'라고 반대로 이어 보세요.",
                     reactionZh: "哎呀，跟我聊天反而更冷了嗎？試著用「춥지만 따뜻해요」做轉折吧。",
                     reactionEn: "Oh dear, did my company make it chillier? Try contrasting with '춥지만 따뜻해요'.",
@@ -2720,11 +2863,13 @@
                       setupZh: "喔，風雖然還有一點，但雨停了呢！現在打算做什麼？",
                       setupEn: "A bit breezy still, though the rain has stopped! What are you planning to do now?",
                       promptZh: "用 -지만、-(으)니까 與 -(으)려고 해요 回答道允！",
+                      promptEn: "Reply to Doyun using -지만, -(으)니까, and -(으)려고 해요!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "바람이 불지만 비가 그쳤으니까 이제 산책하려고 해요.",
                           hintZh: "불지만 ＋ 그쳤으니까 ＋ 산책하려고 해요",
+                          hintEn: "불지만 (though windy) + 그쳤으니까 + 산책하려고 해요",
                           reactionKo: "아주 자연스러워요! 저도 잠깐 같이 걸을까요?",
                           reactionZh: "非常自然喔！我也陪你走一小段好嗎？",
                           reactionEn: "Thoroughly natural! Shall I stroll along with you for a bit?"
@@ -2733,6 +2878,7 @@
                           isCorrect: false,
                           ko: "바람이 불고 비가 그쳐서 추워요.",
                           hintZh: "缺少轉折與打算",
+                          hintEn: "Missing contrast -지만 and intention -(으)려고 해요",
                           reactionKo: "대조는 '-지만', 계획은 '-(으)려고 해요'로 말해 보세요!",
                           reactionZh: "轉折用「-지만」，打算做某事用「-(으)려고 해요」喔！",
                           reactionEn: "Use -지만 for contrast and -(으)려고 해요 for intention!"
@@ -2792,6 +2938,7 @@
                     isCorrect: true,
                     ko: "실례지만 대표님도 아직 저녁을 안 드셨습니까? 저는 이제 옥탑방에 올라가려고 합니다.",
                     hintZh: "尊稱動詞 드시다 ＋ -(으)려고 합니다",
+                    hintEn: "Honorific verb 드시다 + -(으)려고 합니다",
                     reactionKo: "…저까지 챙겨 주시다니 의외군요. 저는 괜찮습니다. 오늘은 따뜻하게 씻고 일찍 주무십시오.",
                     reactionZh: "……沒想到您還惦記著我。我沒關係。今晚請洗個熱水澡，早點就寢吧。（他迅速轉臉去按電梯鍵。）",
                     reactionEn: "...Thoughtful of you to ask. I am quite fine. Have a warm shower and turn in early."
@@ -2800,6 +2947,7 @@
                     isCorrect: false,
                     ko: "여보세요, 대표님 밥 먹었어요? 나 갈 거예요.",
                     hintZh: "面對面誤說 여보세요 且沒用尊稱 드시다",
+                    hintEn: "Used phone-only 여보세요 face-to-face without honorific 드시다",
                     reactionKo: "앞에 서 있는데 '여보세요'라니요. 그리고 어른께는 '먹다'가 아니라 '드시다'를 쓰십시오.",
                     reactionZh: "我人就站在您面前還說「喂」嗎？對長輩不說「먹다」，要說「드시다」。",
                     reactionEn: "I am standing right in front of you—no need for '여보세요'! And use honorific 드시다.",
@@ -2815,11 +2963,13 @@
                       setupZh: "傘用得還順手嗎？雨已經停了呢。",
                       setupEn: "Did the umbrella serve you well? The rain has cleared.",
                       promptZh: "使用尊稱動詞 주무시다（就寢）與 -(으)려고 합니다 歸還黑傘！",
+                      promptEn: "Use honorific verb 주무시다 and -(으)려고 합니다 to return the umbrella!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "대표님, 어젯밤 잘 주무셨습니까? 우산을 돌려드리려고 합니다.",
                           hintZh: "주무셨습니까? ＋ 돌려드리려고 합니다",
+                          hintEn: "주무셨습니까? (honorific sleep) + 돌려드리려고 합니다",
                           reactionKo: "네, 덕분에 잘 잤습니다. 정중한 인사가 참 보기 좋군요.",
                           reactionZh: "是的，托您的福睡得很好。如此鄭重的問候非常得體。",
                           reactionEn: "Yes, slept well, thank you. Most courteous."
@@ -2828,6 +2978,7 @@
                           isCorrect: false,
                           ko: "어젯밤 잘 잤어? 우산 줄게!",
                           hintZh: "再次誤用半語",
+                          hintEn: "Slipped into casual speech again",
                           reactionKo: "'잘 주무셨습니까? 돌려드리려고 합니다'입니다.",
                           reactionZh: "請說「잘 주무셨습니까? 돌려드리려고 합니다」。",
                           reactionEn: "It should be '잘 주무셨습니까? 돌려드리려고 합니다'."
@@ -2887,6 +3038,7 @@
                     isCorrect: true,
                     ko: "오늘은 비가 오지만, 날씨가 맑으면 다락방 책을 정리하려고 해요.",
                     hintZh: "오지만 ＋ 맑으면 ＋ 정리하려고 해요",
+                    hintEn: "오지만 (though raining) + 맑으면 + 정리하려고 해요",
                     reactionKo: "…기특한 마음이구나. 빗물이 스미지 않게 창을 닫아 두겠다. 그날을 기다리지.",
                     reactionZh: "……倒是份難得的心意。我會關好窗不讓雨水滲入，便靜候那日吧。（他把長傘往你肩頭傾斜了幾分。）",
                     reactionEn: "...An admirable sentiment. I shall shut the skylight against the rain and await that day."
@@ -2895,6 +3047,7 @@
                     isCorrect: false,
                     ko: "비가 오면 책을 정리하지만, 날씨가 맑아요.",
                     hintZh: "條件與轉折接反了",
+                    hintEn: "Swapped conditional and contrast clauses",
                     reactionKo: "앞뒤가 맞지 않는다. 맑으면 정리하겠다는 뜻이라면 '비가 오지만, 맑으면 정리하려고 해요'라야 옳다.",
                     reactionZh: "前後並不相符。若是放晴才整理，應說「비가 오지만, 맑으면 정리하려고 해요」。",
                     reactionEn: "The logic is inverted. Say '비가 오지만, 맑으면 정리하려고 해요'.",
@@ -2910,11 +3063,13 @@
                       setupZh: "雨歇風起。推開窗後你打算做什麼？",
                       setupEn: "The rain has stilled and a breeze rises. What do you plan once we open the window?",
                       promptZh: "用 -(으)면 與 -(으)려고 해요 邀請延宇一起開窗喝茶！",
+                      promptEn: "Invite Yeonwoo to open the window for tea with -(으)면 and -(으)려고 해요!",
                       options: [
                         {
                           isCorrect: true,
                           ko: "바람이 시원하면 창문을 열고 같이 차를 마시려고 해요.",
                           hintZh: "시원하면 ＋ 마시려고 해요",
+                          hintEn: "시원하면 (if cool) + 마시려고 해요 (intend to drink)",
                           reactionKo: "…좋다. 네가 부르는 바람이라면 서고에 들여도 좋겠군.",
                           reactionZh: "……好。若是你引來的清風，放入書庫也無妨。",
                           reactionEn: "...Very well. A breeze you invite is welcome in the archive."
@@ -2923,6 +3078,7 @@
                           isCorrect: false,
                           ko: "바람이 시원하지만 차를 마셨어요.",
                           hintZh: "句型與時態不符",
+                          hintEn: "Mismatched pattern and tense",
                           reactionKo: "'시원하면 마시려고 해요'로 다듬어 보거라.",
                           reactionZh: "試著理順成「시원하면 마시려고 해요」吧。",
                           reactionEn: "Refine it to '시원하면 마시려고 해요'."
@@ -2960,7 +3116,7 @@
       /* =====================================================================
        * 4. RUNTIME STATE (with localStorage persistence & Spaced Cooldown)
        * ===================================================================== */
-      const STORAGE_KEY = "rooftop_words_act1_proto_v23";
+      const STORAGE_KEY = "rooftop_words_act1_proto_v24";
 
       function defaultState() {
         return {
@@ -2981,16 +3137,18 @@
           learnedVocab: [], // glossary keys
           learnedGrammar: [], // grammar objects
           bookmarks: {}, // key -> true
-          langMode: "both", // both | zh | en | off
+          langMode: "off", // off | both | zh | en — immersive Korean-only by default!
           speechRate: 1.0,
           autoSpeak: true,
-          sheetCollapsed: false,
+          sheetCollapsed: true, // Hidden on first 1.0x watch; signals player to open & repeat at 0.75x
           gmMode: false,
           notebookTab: "vocab"
         };
       }
 
       let state = defaultState();
+      const watchedTurns = {}; // playKey -> true once first 1.0x watch completes
+      let currentDialogueKey = "";
       const customAssets = {
         minjun: null,
         doyun: null,
@@ -2998,7 +3156,7 @@
         yeonwoo: null,
         bg: null
       };
-      const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/seonglao-svg/bl-korean-game@ddf36e0/rooftop_words_plot/prototype/assets/";
+      const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/seonglao-svg/bl-korean-game@e53d581/rooftop_words_plot/prototype/assets/";
       const customCueVideos = {}; // cueFilename -> { url, type: "video" }
       const customIdleVideos = {}; // speakerId fallback -> { url, type: "video" }
       const customSceneIdleVideos = {}; // idleCue filename (e.g. act1_b01_minjun_1c.mp4) -> { url, type: "video" }
@@ -3016,6 +3174,7 @@
         "act1_b01_yeonwoo_1c.mp4": { url: "assets/act1_b01_yeonwoo_1c.mp4", type: "video", builtIn: true },
         "act1_b01_doyun_2c.mp4": { url: "assets/act1_b01_doyun_2c.mp4", type: "video", builtIn: true }
       };
+      const BUILT_IN_TTS_AUDIO = {"3층에 있습니다. 3층에서 일합니다.": "assets/tts/ko_d8a598ac19.mp3", "…방금 저한테 반말을 하신 겁니까?! 민준 씨, 지금 당장 설명하십시오!": "assets/tts/ko_b117260f5f.mp3", "…예의가 바르시군요. 좋습니다. 이 방에서 편히 쉬십시오.": "assets/tts/ko_236a9bc9a0.mp3", "…호흡을 가다듬겠습니다. '안녕하십니까, 확인해 주십시오'입니다. 꼭 기억하십시오.": "assets/tts/ko_cdbe419aef.mp3", "가까우니까 천천히 걸어요.": "assets/tts/ko_8c1e95f318.mp3", "가까워": "assets/tts/ko_9ae9fe24f0.mp3", "갈까": "assets/tts/ko_c2a549b740.mp3", "같이 먹을까?": "assets/tts/ko_03f863cabc.mp3", "같이 먹을까요?": "assets/tts/ko_accce64fd1.mp3", "건물": "assets/tts/ko_4ca92aaace.mp3", "걸어요": "assets/tts/ko_e566b02e0e.mp3", "계십시오": "assets/tts/ko_808d2c0de9.mp3", "기억": "assets/tts/ko_30fda6dea6.mp3", "길도 가까워, 천천히 걸어!": "assets/tts/ko_3ba5e60ca7.mp3", "길은 가깝다. 천천히 걷는다.": "assets/tts/ko_e4cfd1712d.mp3", "나는 녹차를 마셨다.": "assets/tts/ko_6cbc3fc43e.mp3", "나는 민준이야.": "assets/tts/ko_eba709e007.mp3", "날씨": "assets/tts/ko_c2fce353cc.mp3", "내일 여덟 시 삼십 분에 일어납니다.": "assets/tts/ko_e54e28a226.mp3", "대표님 사무실은 몇 층에 있습니까? 제 서재는 3층에 있습니다.": "assets/tts/ko_710ce5bea8.mp3", "대표님도 아직 저녁을 안 드셨습니까? 일찍 주무십시오.": "assets/tts/ko_209e57c830.mp3", "두 시": "assets/tts/ko_ff23af3ea8.mp3", "두 인분": "assets/tts/ko_2af7b1bec1.mp3", "드셨습니까": "assets/tts/ko_a8712e492a.mp3", "등불": "assets/tts/ko_9bd51e151f.mp3", "라면": "assets/tts/ko_4b917d2ec4.mp3", "맑으면 같이 가고 싶어.": "assets/tts/ko_fa12d6b88b.mp3", "맑으면 같이 가고 싶어요.": "assets/tts/ko_0228d5acf7.mp3", "맑으면 함께 가고 싶습니다.": "assets/tts/ko_2ad86b2fdd.mp3", "먹을까": "assets/tts/ko_65a716d409.mp3", "물": "assets/tts/ko_be8a791229.mp3", "물 한 잔 주세요.": "assets/tts/ko_4e91afa793.mp3", "물 한 잔 주십시오.": "assets/tts/ko_e6539435e2.mp3", "물 한 잔 줘!": "assets/tts/ko_23a15a1e5a.mp3", "밤 열 시다.": "assets/tts/ko_5cc8c4ca94.mp3", "밥 먹었어? 잘 자!": "assets/tts/ko_0781125214.mp3", "방에 있어. 방에서 라면 먹어.": "assets/tts/ko_1a3e214017.mp3", "버스": "assets/tts/ko_5d3126b6e5.mp3", "분식집에서 떡볶이 먹어.": "assets/tts/ko_88d076d0fb.mp3", "비": "assets/tts/ko_d3b0e1a367.mp3", "비 오니까 우산 챙겨!": "assets/tts/ko_a4825eabdf.mp3", "비 오니까 우산 챙기세요.": "assets/tts/ko_9464fedb69.mp3", "비 오지만 맑으면 놀러 가려고 해.": "assets/tts/ko_a8a4991d8c.mp3", "비 오지만 맑으면 산책하려고 해요.": "assets/tts/ko_4aacb3ba03.mp3", "비가 그치면 하늘이 열린다.": "assets/tts/ko_2fbeea2204.mp3", "비가 많이 오니까 우산을 챙기세요. 이제 산책하려고 해요.": "assets/tts/ko_27f88cfbeb.mp3", "비가 많이 오지만, 휴일에 맑으면 같이 남산에 가고 싶어!": "assets/tts/ko_e64b7006a2.mp3", "비가 오니까 우산을 쓰십시오.": "assets/tts/ko_36df73f5c0.mp3", "비가 오지만 맑으면 점검하려고 합니다.": "assets/tts/ko_ff736e1643.mp3", "비가 온다. 우산을 챙겨라.": "assets/tts/ko_3e998015af.mp3", "비극": "assets/tts/ko_fe5b69b110.mp3", "사무실에서 서류를 봅니다.": "assets/tts/ko_d1db10a442.mp3", "서고": "assets/tts/ko_880af9b3c6.mp3", "서고에 있다. 서고에서 읽는다.": "assets/tts/ko_d36a139436.mp3", "서고에서 차를 마신다.": "assets/tts/ko_f74013b746.mp3", "성함": "assets/tts/ko_91ba5d3671.mp3", "손님": "assets/tts/ko_f7aa9bd92c.mp3", "시간 있어? / 없어.": "assets/tts/ko_322e9734fb.mp3", "시간 있어요? / 없어요.": "assets/tts/ko_a631194db9.mp3", "시간은 있다. / 없다.": "assets/tts/ko_9cd0dfb838.mp3", "시간이 있습니까? / 없습니다.": "assets/tts/ko_ecada8abc7.mp3", "시장": "assets/tts/ko_7f59141000.mp3", "식사는 했는가? 편히 쉬어라.": "assets/tts/ko_895b26a1b6.mp3", "식사를 마쳤습니다.": "assets/tts/ko_f04ef891be.mp3", "아까 밥 먹었어.": "assets/tts/ko_de6590af8e.mp3", "아까 일해서 배고팠어. 같이 먹을까?": "assets/tts/ko_e5587a15b4.mp3", "아까 저녁을 먹었어요.": "assets/tts/ko_5c678ed0cf.mp3", "아까 저녁을 먹었어요. 따뜻한 녹차 한 잔 주세요.": "assets/tts/ko_37993d3b59.mp3", "아래층": "assets/tts/ko_319064a324.mp3", "아이스 아메리카노 한 잔 주세요. 이쪽에 앉으십시오.": "assets/tts/ko_cc3cc9c603.mp3", "아주 정확합니다. 어제보다 훨씬 나아지셨군요.": "assets/tts/ko_7d428eb109.mp3", "아홉 시": "assets/tts/ko_f3c16c988d.mp3", "아홉 시에 문을 열어요.": "assets/tts/ko_52809a4ad7.mp3", "안": "assets/tts/ko_c01bb55b89.mp3", "어디에 있는가?": "assets/tts/ko_dc3286ea28.mp3", "어디에 있습니까?": "assets/tts/ko_eebff82edb.mp3", "어디에 있어?": "assets/tts/ko_8e52e5a983.mp3", "어디에 있어요?": "assets/tts/ko_e512c3f66f.mp3", "여기는 서고다.": "assets/tts/ko_7ff4e58970.mp3", "여기에 책이 많고 정말 조용해요.": "assets/tts/ko_87fd0e0eb4.mp3", "여덟 시 삼십 분입니다.": "assets/tts/ko_479d1a0cab.mp3", "여보세요": "assets/tts/ko_fb9e0fb244.mp3", "열한 시 삼십 분": "assets/tts/ko_2abc3237e2.mp3", "오늘은 비가 오지만, 날씨가 맑으면 책을 정리하려고 해요.": "assets/tts/ko_fbb9b3f6da.mp3", "옥상": "assets/tts/ko_1a3e13168a.mp3", "옥탑방": "assets/tts/ko_2617c5a48a.mp3", "우리 옥탑방에 책상하고 침대가 있어. 텔레비전은 없어.": "assets/tts/ko_908040d9fa.mp3", "이것": "assets/tts/ko_be9c2ef6cd.mp3", "일곱 시 반에 일어나.": "assets/tts/ko_6fc20c5c73.mp3", "일어났어": "assets/tts/ko_1bee5acd71.mp3", "장마": "assets/tts/ko_a6fb7d1eab.mp3", "저녁 드셨어요? 잘 자요.": "assets/tts/ko_469de41ae7.mp3", "저녁은 드셨습니까? 편히 주무십시오.": "assets/tts/ko_9bb25cb2c0.mp3", "저는 강태현입니다.": "assets/tts/ko_6cb6a35f10.mp3", "저는 서도윤이에요.": "assets/tts/ko_d00629208d.mp3", "저는 이 건물 소유주 강태현입니다. 성함이 무엇입니까?": "assets/tts/ko_33891c86f1.mp3", "주세요": "assets/tts/ko_5e8d2758a7.mp3", "지금 카페에 있어요. 카페에서 커피를 마셔요.": "assets/tts/ko_f46d6810a5.mp3", "지하철": "assets/tts/ko_14f8a04bab.mp3", "집에서 시장까지 버스로 십 분 걸려요. 천천히 걸어요.": "assets/tts/ko_c56aa09eb6.mp3", "차 한 잔이다.": "assets/tts/ko_92379b0a1c.mp3", "책": "assets/tts/ko_62cc8ca815.mp3", "책이 많고 조용하다.": "assets/tts/ko_264dd7b482.mp3", "책이 많고 조용합니다.": "assets/tts/ko_d95f757e1b.mp3", "책이 많고 조용해.": "assets/tts/ko_ff130dd818.mp3", "책이 많고 조용해요.": "assets/tts/ko_09d3beea2d.mp3", "천천히 걸으십시오.": "assets/tts/ko_83fbf8f5f1.mp3", "카페": "assets/tts/ko_6daadb891e.mp3", "카페에 들어가서, 카페에서 커피를 마셔요.": "assets/tts/ko_38ba3c0098.mp3", "카페에 있어요. 카페에서 차 마셔요.": "assets/tts/ko_1ed02eae75.mp3", "카페에서 커피를 마셔요.": "assets/tts/ko_e5e118f14b.mp3", "한 잔": "assets/tts/ko_782e65b063.mp3", "함께 먹겠는가?": "assets/tts/ko_cfb919fb92.mp3", "함께 식사하시겠습니까?": "assets/tts/ko_3350eff0ba.mp3", "휴일": "assets/tts/ko_582248dad4.mp3"};
       function toCdnAssetUrl(url) {
         if (!url || !url.startsWith("assets/")) return null;
         return ASSET_CDN_BASE + url.slice("assets/".length);
@@ -3057,7 +3216,7 @@
       }
 
       /* =====================================================================
-       * 5. KOREAN TTS & GLOSS RENDERING
+       * 5. KOREAN TTS & GLOSS RENDERING (Built-in Neural MP3 + Web Speech fallback)
        * ===================================================================== */
       function stripGloss(text) {
         return (text || "").replace(/\[\[([^\]]+)\]\]/g, "$1");
@@ -3074,6 +3233,8 @@
       let lastAutoSpokenKey = "";
       let toastTimer = null;
       let ttsWarnedOnce = false;
+      const ttsAudioEl = new Audio();
+      ttsAudioEl.preload = "auto";
 
       function refreshVoices() {
         try {
@@ -3099,19 +3260,58 @@
         }, ms);
       }
 
+      function playBuiltInTtsClip(url, rate = 1.0) {
+        return new Promise((resolve, reject) => {
+          let triedCdn = false;
+          const attemptPlay = (srcUrl) => {
+            ttsAudioEl.pause();
+            ttsAudioEl.onerror = () => {
+              const cdn = !triedCdn ? toCdnAssetUrl(srcUrl) : null;
+              if (cdn) {
+                triedCdn = true;
+                attemptPlay(cdn);
+                return;
+              }
+              reject(new Error("TTS MP3 load failed"));
+            };
+            ttsAudioEl.onloadedmetadata = () => {
+              ttsAudioEl.playbackRate = rate;
+            };
+            ttsAudioEl.src = srcUrl;
+            ttsAudioEl.currentTime = 0;
+            ttsAudioEl.playbackRate = rate;
+            ttsAudioEl.play().then(resolve).catch(reject);
+          };
+          attemptPlay(url);
+        });
+      }
+
       function speakKorean(text, speakerId = null, isManual = false) {
+        const clean = stripGloss(text).replace(/[「」『』]/g, "").trim();
+        if (!clean) return;
+
+        // 1. Primary: Pre-generated native Korean neural MP3 (works in every browser & sandboxed preview!)
+        const mp3Url = BUILT_IN_TTS_AUDIO[clean];
+        if (mp3Url) {
+          playBuiltInTtsClip(mp3Url, state.speechRate).catch(() => {
+            if (isManual) speakViaWebSpeech(clean, speakerId, isManual);
+          });
+          return;
+        }
+        // 2. Fallback: Web Speech API for any non-cached lines
+        speakViaWebSpeech(clean, speakerId, isManual);
+      }
+
+      function speakViaWebSpeech(clean, speakerId = null, isManual = false) {
         try {
           const synth = window.speechSynthesis;
           if (!synth || typeof SpeechSynthesisUtterance === "undefined") {
             if (isManual || !ttsWarnedOnce) {
               ttsWarnedOnce = true;
-              showAudioToast("🔇 目前預覽環境未支援瀏覽器語音（Web Speech），正式版將改用內嵌真人／AI 韓語配音檔。");
+              showAudioToast("🔇 目前預覽環境未支援系統語音（Web Speech）。");
             }
             return;
           }
-
-          const clean = stripGloss(text).replace(/[「」『』]/g, "").trim();
-          if (!clean) return;
 
           refreshVoices();
           const voices = cachedVoices.length ? cachedVoices : synth.getVoices() || [];
@@ -3134,7 +3334,7 @@
               if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
               if (isManual || !ttsWarnedOnce) {
                 ttsWarnedOnce = true;
-                showAudioToast("🔇 無法播放系統韓語語音（預覽視窗可能封鎖語音或裝置未裝韓語語音包）；正式版會直接內嵌配音檔。");
+                showAudioToast("🔇 無法播放系統韓語語音（請檢查裝置音量或系統韓語語音包）。");
               }
             };
 
@@ -3146,7 +3346,7 @@
               setTimeout(() => {
                 if (!started && !synth.speaking && !ttsWarnedOnce) {
                   ttsWarnedOnce = true;
-                  showAudioToast("🔇 此預覽框架似乎封鎖了瀏覽器語音或未安裝韓語語音包（本機瀏覽器開啟可發聲，正式版將改用內嵌 MP3 配音）。");
+                  showAudioToast("🔇 此預覽框架限制了系統語音，請確認已開啟媒體音量。");
                 }
               }, 900);
             }
@@ -3161,12 +3361,13 @@
         } catch {
           if (isManual || !ttsWarnedOnce) {
             ttsWarnedOnce = true;
-            showAudioToast("🔇 目前預覽視窗限制了語音播放，正式版將使用內嵌韓語配音檔。");
+            showAudioToast("🔇 目前預覽視窗限制了系統語音播放。");
           }
         }
       }
 
       let lastVideoPlayKey = "";
+      let lastAnimatedPortraitKey = "";
       let activeVideoSpeaker = null;
 
       function resolvePortraitAsset(speakerId, cue = "") {
@@ -3539,12 +3740,36 @@
         }
       }
 
+      function notifyTurnVideoEnded(playKey) {
+        if (!playKey || playKey !== currentDialogueKey) return;
+        watchedTurns[playKey] = true;
+        els.dialogueSheet.classList.add("study-ready");
+        const nudgeBtn = $("btnStudySlow");
+        if (nudgeBtn) {
+          nudgeBtn.style.display = "inline-flex";
+        }
+        const listenChip = $("listeningChip");
+        if (listenChip) {
+          listenChip.style.display = "none";
+        }
+      }
+
+      function setSheetCollapsedSmooth(collapsed) {
+        state.sheetCollapsed = Boolean(collapsed);
+        els.dialogueSheet.classList.toggle("collapsed", state.sheetCollapsed);
+        saveState();
+      }
+
       function setPortrait(speakerId, preset = "warm", options = {}) {
         const char = CHARACTERS[speakerId];
-        els.portraitFrame.classList.remove("preset-shock", "anim-enter");
-        void els.portraitFrame.offsetWidth;
-        if (preset === "shock") els.portraitFrame.classList.add("preset-shock");
-        else els.portraitFrame.classList.add("anim-enter");
+        const animKey = options.playKey || `${speakerId}:${options.cue || ""}:${preset}`;
+        if (animKey !== lastAnimatedPortraitKey) {
+          lastAnimatedPortraitKey = animKey;
+          els.portraitFrame.classList.remove("preset-shock", "anim-enter");
+          void els.portraitFrame.offsetWidth;
+          if (preset === "shock") els.portraitFrame.classList.add("preset-shock");
+          else els.portraitFrame.classList.add("anim-enter");
+        }
 
         // Dedicated prop close-up shots (e.g. B02 burnt ramen, B03 FB-M1 keychain/scar) own the full 9:16 cinema frame
         if (options.propCloseup || !char || speakerId === "narrator") {
@@ -3592,9 +3817,11 @@
                 render();
               }
             };
+            const playKey = options.playKey || `${speakerId}:${activeAsset.url}`;
             vid.onended = () => {
               if (activeVideoSpeaker === speakerId && vid.dataset.currentSrc === activeAsset.url && vid.classList.contains("active")) {
                 activateLivingIdle(speakerId, options.idleCue || "");
+                notifyTurnVideoEnded(playKey);
               }
             };
             const srcChanged = vid.dataset.currentSrc !== activeAsset.url;
@@ -3603,7 +3830,6 @@
               vid.src = activeAsset.url;
             }
             vid.classList.add("active");
-            const playKey = options.playKey || `${speakerId}:${activeAsset.url}`;
             if (srcChanged || options.forceReplay || lastVideoPlayKey !== playKey) {
               lastVideoPlayKey = playKey;
               hideIdleVideo();
@@ -3619,15 +3845,20 @@
               });
             }
           } else {
-            activeVideoSpeaker = null;
             els.portraitCustomVid.pause();
             els.portraitCustomVid.classList.remove("active", "vid-alive-idle");
-            hideIdleVideo();
             if (els.portraitCustomImg.dataset.currentSrc !== activeAsset.url) {
               els.portraitCustomImg.dataset.currentSrc = activeAsset.url;
               els.portraitCustomImg.src = activeAsset.url;
             }
             els.portraitCustomImg.classList.add("active");
+            if (options.idleCue && resolveIdleAsset(speakerId, options.idleCue)) {
+              activeVideoSpeaker = speakerId;
+              activateLivingIdle(speakerId, options.idleCue);
+            } else {
+              activeVideoSpeaker = null;
+              hideIdleVideo();
+            }
           }
         } else {
           activeVideoSpeaker = null;
@@ -3740,14 +3971,40 @@
       /* =====================================================================
        * 9. MAIN SCENE RENDERER
        * ===================================================================== */
+      function shortRegister(char) {
+        return (char && char.register ? char.register.split("（")[0] : "").trim();
+      }
+
+      function formatChoicePrompt(obj) {
+        if (state.langMode === "en") return obj.promptEn || obj.promptZh || "";
+        if (state.langMode === "zh") return obj.promptZh || obj.promptEn || "";
+        // In both or off (immersive), give concise scenario context without spoiling Korean grammar answers
+        if (obj.promptZh && obj.promptEn) {
+          return `${obj.promptZh}<div style="font-size:11px;opacity:0.78;margin-top:3px;">${obj.promptEn}</div>`;
+        }
+        return obj.promptZh || obj.promptEn || "";
+      }
+
+      function formatChoiceHint(opt) {
+        if (state.langMode === "off") return "";
+        if (state.langMode === "en") return opt.hintEn || opt.hintZh || "";
+        if (state.langMode === "zh") return opt.hintZh || "";
+        return opt.hintEn ? `${opt.hintZh} / ${opt.hintEn}` : (opt.hintZh || "");
+      }
+
       function render() {
         updateTopChrome();
         closeGloss();
         const sc = getCurrentScene();
         const sheet = els.dialogueSheet;
-        const canCollapse = state.phase === "dialogue" || state.phase === "reaction" || state.phase === "callback_dialogue" || state.phase === "callback_reaction";
-        if (!canCollapse) state.sheetCollapsed = false;
-        sheet.classList.toggle("collapsed", Boolean(state.sheetCollapsed));
+        const isDialoguePhase = state.phase === "dialogue";
+        if (!isDialoguePhase) {
+          state.sheetCollapsed = false;
+          currentDialogueKey = "";
+        }
+        sheet.classList.toggle("non-collapsible", !isDialoguePhase);
+        sheet.classList.toggle("collapsed", Boolean(isDialoguePhase && state.sheetCollapsed));
+        sheet.classList.remove("study-ready");
 
         if (state.phase === "dialogue") {
           const turns = sc.kind === "freetime" ? sc.routes[state.activeLi].turns : sc.turns;
@@ -3756,6 +4013,21 @@
           const cue = turn.cue || (sc.kind === "freetime" ? sc.routes[state.activeLi].cue : "");
           const idleCue = turn.idleCue || "";
           const dlgKey = `dlg:${sc.id}:${state.activeLi || "main"}:${state.turnIdx}`;
+          const isNewTurn = currentDialogueKey !== dlgKey;
+          currentDialogueKey = dlgKey;
+
+          const hasVid = hasActivePortraitVideo(turn.speaker, cue);
+          // First watch of each voiced turn starts collapsed at 1.0x for immersive listening!
+          if (isNewTurn && hasVid && !watchedTurns[dlgKey]) {
+            state.speechRate = 1.0;
+            state.sheetCollapsed = true;
+            sheet.classList.add("collapsed");
+            updateTopChrome();
+          } else if (isNewTurn && !hasVid) {
+            state.sheetCollapsed = false;
+            sheet.classList.remove("collapsed");
+          }
+
           setBackdrop(bg, sc.mood, sc.rain, turn.propImg || null);
           setPortrait(turn.speaker, turn.preset, { propCloseup: Boolean(turn.propImg), playKey: dlgKey, cue, idleCue });
           const nextTurn = turns[state.turnIdx + 1];
@@ -3768,60 +4040,49 @@
           updateGmBanner(cue, idleCue ? `Idle: ${idleCue}` : "");
 
           const char = CHARACTERS[turn.speaker];
-          const hasVid = hasActivePortraitVideo(turn.speaker, cue);
-          const nextLabel = state.turnIdx + 1 < turns.length ? "下一句 →" : "進入抉擇 →";
+          const isEn = state.langMode === "en";
+          const nextLabel = state.turnIdx + 1 < turns.length ? (isEn ? "Next →" : "下一句 →") : (isEn ? "Quiz →" : "進入抉擇 →");
+          const isWatched = Boolean(watchedTurns[dlgKey]);
+          if (isWatched) sheet.classList.add("study-ready");
 
-          if (state.sheetCollapsed) {
-            sheet.innerHTML = `
-              <div class="collapsed-bar">
-                <div class="collapsed-left">
-                  <span class="speaker-dot" style="background:${char.color}"></span>
-                  <span class="collapsed-name">${char.zh}</span>
-                  <button class="tiny-btn" id="btnToggleSheet" title="展開字幕框">⌃ 展開字幕</button>
-                </div>
-                <div class="collapsed-actions">
-                  <button class="tiny-btn" id="btnSpeakLine">${hasVid ? "🎬" : "🔊"}</button>
-                  <button class="primary-btn" id="btnNextTurn" style="padding:6px 11px;font-size:12px;">${nextLabel}</button>
+          sheet.innerHTML = `
+            <div class="speaker-row">
+              <div class="speaker-tag">
+                <span class="speaker-dot" style="background:${char.color}"></span>
+                <span class="speaker-name-text">${isEn ? char.en.split(" (")[0] : char.zh}</span>
+                <span class="register-chip">${shortRegister(char)}</span>
+              </div>
+              <div class="audio-controls">
+                ${
+                  hasVid
+                    ? `<span class="register-chip sheet-collapsed-only" id="listeningChip" style="${isWatched ? "display:none;" : ""}">${isEn ? "1.0x Listen" : "1.0x 聆聽中"}</span>
+                       <button class="study-nudge-btn sheet-collapsed-only" id="btnStudySlow" style="${isWatched ? "" : "display:none;"}" title="展開字幕並以 0.75x 重聽跟讀">${isEn ? "📖 Study 0.75x" : "📖 0.75x 學台詞"}</button>`
+                    : ""
+                }
+                <button class="tiny-btn sheet-collapsed-only" id="btnExpandSheet" title="展開字幕">⌃ ${isEn ? "Text" : "字幕"}</button>
+                <button class="primary-btn sheet-collapsed-only" id="btnNextTurnCollapsed" style="padding:4px 9px;font-size:11px;">${nextLabel}</button>
+                <button class="tiny-btn sheet-expanded-only ${state.speechRate === 0.75 ? "active" : ""}" id="btnSlowReplay" title="以 0.75x 慢速重播跟讀">🐢 0.75x</button>
+                <button class="tiny-btn sheet-expanded-only" id="btnSpeakLine" title="重播對白">${hasVid ? (isEn ? "🎬 Replay" : "🎬 重播") : (isEn ? "🔊 Play" : "🔊 朗讀")}</button>
+                <button class="tiny-btn sheet-expanded-only" id="btnCollapseSheet" title="收起字幕框">⌄ ${isEn ? "Hide" : "收起"}</button>
+              </div>
+            </div>
+            <div class="sheet-collapsible">
+              <div class="sheet-collapsible-inner">
+                <div class="ko-line">${renderGlossHtml(turn.ko)}</div>
+                ${renderSubtitlesHtml(turn.zh, turn.en)}
+                <div class="sheet-footer">
+                  <span class="progress-dots">${state.turnIdx + 1}/${turns.length} · ${isEn ? "Tap highlighted words for audio" : "點虛底線生字聽發音"}</span>
+                  <button class="primary-btn" id="btnNextTurn">${nextLabel}</button>
                 </div>
               </div>
-            `;
-          } else {
-            sheet.innerHTML = `
-              <div class="speaker-row">
-                <div class="speaker-tag">
-                  <span class="speaker-dot" style="background:${char.color}"></span>
-                  <span>${char.zh}</span>
-                  <span class="register-chip">${char.register}</span>
-                </div>
-                <div class="audio-controls">
-                  <button class="tiny-btn ${state.autoSpeak ? "active" : ""}" id="btnAutoSpeak" title="切換自動朗讀">${state.autoSpeak ? "自動開" : "自動關"}</button>
-                  <button class="tiny-btn" id="btnSpeakLine">${hasVid ? "🎬 重播" : "🔊 朗讀"}</button>
-                  <button class="tiny-btn" id="btnToggleSheet" title="收起對話框以欣賞全畫面">⌄ 收起</button>
-                </div>
-              </div>
-              <div class="ko-line">${renderGlossHtml(turn.ko)}</div>
-              ${renderSubtitlesHtml(turn.zh, turn.en)}
-              <div class="sheet-footer">
-                <span class="progress-dots">對話 ${state.turnIdx + 1} / ${turns.length} · 點上方畫面亦可收起字幕</span>
-                <button class="primary-btn" id="btnNextTurn">${state.turnIdx + 1 < turns.length ? "下一句 →" : "進入韓語抉擇 →"}</button>
-              </div>
-            `;
-            $("btnAutoSpeak").onclick = () => {
-              state.autoSpeak = !state.autoSpeak;
-              saveState();
-              if (state.autoSpeak) speakKorean(turn.ko, turn.speaker, true);
-              render();
-            };
-          }
-          $("btnToggleSheet").onclick = () => {
-            state.sheetCollapsed = !state.sheetCollapsed;
-            render();
-          };
-          $("btnSpeakLine").onclick = () => replayOrSpeakLine(turn.ko, turn.speaker, cue);
-          maybeAutoSpeak(dlgKey, turn.ko, turn.speaker, cue);
-          $("btnNextTurn").onclick = () => {
+            </div>
+          `;
+
+          const goNextTurn = () => {
             if (state.turnIdx + 1 < turns.length) {
               state.turnIdx += 1;
+              state.speechRate = 1.0;
+              state.sheetCollapsed = true;
             } else {
               state.phase = "choice";
               state.sheetCollapsed = false;
@@ -3829,6 +4090,32 @@
             saveState();
             render();
           };
+
+          $("btnExpandSheet").onclick = () => setSheetCollapsedSmooth(false);
+          $("btnCollapseSheet").onclick = () => setSheetCollapsedSmooth(true);
+          if ($("btnStudySlow")) {
+            $("btnStudySlow").onclick = () => {
+              state.speechRate = 0.75;
+              if (els.portraitCustomVid) els.portraitCustomVid.playbackRate = 0.75;
+              updateTopChrome();
+              setSheetCollapsedSmooth(false);
+              const slowBtn = $("btnSlowReplay");
+              if (slowBtn) slowBtn.classList.add("active");
+              replayOrSpeakLine(turn.ko, turn.speaker, cue);
+            };
+          }
+          $("btnSlowReplay").onclick = () => {
+            state.speechRate = 0.75;
+            if (els.portraitCustomVid) els.portraitCustomVid.playbackRate = 0.75;
+            updateTopChrome();
+            $("btnSlowReplay").classList.add("active");
+            saveState();
+            replayOrSpeakLine(turn.ko, turn.speaker, cue);
+          };
+          $("btnSpeakLine").onclick = () => replayOrSpeakLine(turn.ko, turn.speaker, cue);
+          $("btnNextTurn").onclick = goNextTurn;
+          $("btnNextTurnCollapsed").onclick = goNextTurn;
+          maybeAutoSpeak(dlgKey, turn.ko, turn.speaker, cue);
           return;
         }
 
@@ -3838,18 +4125,18 @@
           setBackdrop(bg, sc.mood, sc.rain);
           updateGmBanner(sc.kind === "freetime" ? sc.routes[state.activeLi].cue : `${sc.id}_choice`, "CHOICE");
 
-          const promptSub = state.langMode === "en" ? choiceObj.promptEn : choiceObj.promptZh;
           sheet.innerHTML = `
-            <div class="prompt-hint">${promptSub}</div>
+            <div class="prompt-hint">${formatChoicePrompt(choiceObj)}</div>
             <div class="choice-list">
               ${choiceObj.options
-                .map(
-                  (opt, idx) => `
+                .map((opt, idx) => {
+                  const hint = formatChoiceHint(opt);
+                  return `
                   <button class="choice-btn" data-opt="${idx}">
                     <span class="choice-ko">${opt.ko}</span>
-                    ${state.langMode !== "off" ? `<span class="choice-hint">${opt.hintZh}</span>` : ""}
-                  </button>`
-                )
+                    ${hint ? `<span class="choice-hint">${hint}</span>` : ""}
+                  </button>`;
+                })
                 .join("")}
             </div>
           `;
@@ -3862,10 +4149,12 @@
         if (state.phase === "reaction") {
           const r = state.lastReaction;
           const char = CHARACTERS[r.speaker];
-          const reactKey = `react:${sc.id}:${state.choiceCounter}:${r.speaker}`;
-          setPortrait(r.speaker, r.preset, { playKey: reactKey });
+          const isEn = state.langMode === "en";
+          const reactKey = `react:${sc.id}:${state.choiceCounter}:${r.speaker}:${r.isCorrect}`;
+          setPortrait(r.speaker, r.preset, { playKey: reactKey, cue: r.cue || "", idleCue: r.idleCue || "" });
           updateGmBanner(r.cue, r.isCorrect ? "PASS" : "MISTAKE (queued w/ cooldown>=1)");
 
+          const hasVid = hasActivePortraitVideo(r.speaker, r.cue || "");
           const milestoneHtml = state.pendingMilestone
             ? `<div class="milestone-banner">
                  <div class="milestone-title">✨ ${state.pendingMilestone.title}</div>
@@ -3878,20 +4167,26 @@
             <div class="speaker-row">
               <div class="speaker-tag">
                 <span class="speaker-dot" style="background:${char.color}"></span>
-                <span>${char.zh}</span>
-                <span class="register-chip">${char.register}</span>
+                <span class="speaker-name-text">${isEn ? char.en.split(" (")[0] : char.zh}</span>
+                <span class="register-chip">${shortRegister(char)}</span>
               </div>
-              <button class="tiny-btn" id="btnSpeakReaction">${hasActivePortraitVideo(r.speaker) ? "🎬 重播" : "🔊 朗讀"}</button>
+              <div class="audio-controls">
+                <button class="tiny-btn" id="btnSpeakReaction">${hasVid ? (isEn ? "🎬 Replay" : "🎬 重播") : (isEn ? "🔊 Play" : "🔊 朗讀")}</button>
+              </div>
             </div>
             <div class="ko-line">${renderGlossHtml(r.ko)}</div>
             ${renderSubtitlesHtml(r.zh, r.en)}
             <div class="sheet-footer">
-              <span class="progress-dots">${r.isCorrect ? "自然表達成功" : "劇情繼續推進（已默默記下待日後重溫）"}</span>
-              <button class="primary-btn" id="btnAfterReaction">檢視本課重點 →</button>
+              <span class="progress-dots">${
+                r.isCorrect
+                  ? isEn ? "Natural response!" : "自然表達成功"
+                  : isEn ? "Story continues (saved for review)" : "劇情繼續推進（已記下待日後重溫）"
+              }</span>
+              <button class="primary-btn" id="btnAfterReaction">${isEn ? "Lesson Summary →" : "檢視本課重點 →"}</button>
             </div>
           `;
-          $("btnSpeakReaction").onclick = () => replayOrSpeakLine(r.ko, r.speaker);
-          maybeAutoSpeak(reactKey, r.ko, r.speaker);
+          $("btnSpeakReaction").onclick = () => replayOrSpeakLine(r.ko, r.speaker, r.cue || "");
+          maybeAutoSpeak(reactKey, r.ko, r.speaker, r.cue || "");
           $("btnAfterReaction").onclick = () => {
             state.pendingMilestone = null;
             if (sc.kind === "beat" && sc.flashback && !r.flashbackShown) {
@@ -3919,7 +4214,7 @@
             <div class="narration-box" style="margin-top:4px;color:#d6d0c4;">${fb.snapbackZh}</div>
             <div class="sheet-footer">
               <span class="progress-dots">記憶迴響 · 一閃而逝的既視感</span>
-              <button class="primary-btn" id="btnFbNext">檢視本課重點 →</button>
+              <button class="primary-btn" id="btnFbNext">${state.langMode === "en" ? "Lesson Summary →" : "檢視本課重點 →"}</button>
             </div>
           `;
           maybeAutoSpeak(`fb:${fb.id}`, fb.ko, fb.li);
@@ -3986,16 +4281,16 @@
             <div class="speaker-row">
               <div class="speaker-tag">
                 <span class="speaker-dot" style="background:${char.color}"></span>
-                <span>${char.zh}</span>
-                <span class="register-chip">${cb.locationZh}</span>
+                <span class="speaker-name-text">${state.langMode === "en" ? char.en.split(" (")[0] : char.zh}</span>
+                <span class="register-chip">${shortRegister(char)}</span>
               </div>
-              <button class="tiny-btn" id="btnSpeakCb">🔊 朗讀</button>
+              <button class="tiny-btn" id="btnSpeakCb">${state.langMode === "en" ? "🔊 Play" : "🔊 朗讀"}</button>
             </div>
             <div class="ko-line">${renderGlossHtml(cb.setupKo)}</div>
             ${renderSubtitlesHtml(cb.setupZh, cb.setupEn)}
             <div class="sheet-footer">
-              <span class="progress-dots">日常新插曲</span>
-              <button class="primary-btn" id="btnCbChoice">開口回應 →</button>
+              <span class="progress-dots">${state.langMode === "en" ? "Daily Epilogue" : "日常新插曲"}</span>
+              <button class="primary-btn" id="btnCbChoice">${state.langMode === "en" ? "Reply →" : "開口回應 →"}</button>
             </div>
           `;
           $("btnSpeakCb").onclick = () => replayOrSpeakLine(cb.setupKo, cb.setupSpeaker);
@@ -4014,16 +4309,17 @@
           updateGmBanner(cb.cue, "CALLBACK CHOICE");
 
           sheet.innerHTML = `
-            <div class="prompt-hint">${cb.promptZh}</div>
+            <div class="prompt-hint">${formatChoicePrompt(cb)}</div>
             <div class="choice-list">
               ${cb.options
-                .map(
-                  (opt, idx) => `
+                .map((opt, idx) => {
+                  const hint = formatChoiceHint(opt);
+                  return `
                   <button class="choice-btn" data-cbopt="${idx}">
                     <span class="choice-ko">${opt.ko}</span>
-                    ${state.langMode !== "off" ? `<span class="choice-hint">${opt.hintZh}</span>` : ""}
-                  </button>`
-                )
+                    ${hint ? `<span class="choice-hint">${hint}</span>` : ""}
+                  </button>`;
+                })
                 .join("")}
             </div>
           `;
@@ -4196,7 +4492,8 @@
           zh: opt.reactionZh,
           en: opt.reactionEn,
           isCorrect: opt.isCorrect,
-          cue: isFt ? sc.routes[state.activeLi].cue : `${sc.id}_react`,
+          cue: opt.reactionCue || (isFt ? sc.routes[state.activeLi].cue : `${sc.id}_react`),
+          idleCue: opt.reactionIdleCue || "",
           flashbackShown: false
         };
         state.phase = "reaction";
@@ -4208,12 +4505,14 @@
        * 11. LESSON RECAP MODAL & PERMANENT STUDY NOTEBOOK
        * ===================================================================== */
       function renderGrammarCardHtml(g) {
+        const safeExample = g.exampleKo.replace(/"/g, "&quot;");
         const mirrorHtml = (g.mirror || [])
           .map((m) => {
             const c = CHARACTERS[m.li];
-            return `<div class="reg-row">
+            const safeMirror = m.text.replace(/"/g, "&quot;");
+            return `<div class="reg-row playable" data-speak="${safeMirror}" role="button" tabindex="0" title="點擊聽發音">
               <span class="reg-tag" style="color:${c.color === "#94a3b8" ? "#e2e8f0" : c.color}">${c.zh} · ${c.register.split("（")[0]}</span>
-              <span class="reg-kr">${m.text}</span>
+              <span class="reg-right"><span class="reg-kr">${m.text}</span><span style="font-size:11px;opacity:0.8;">🔊</span></span>
             </div>`;
           })
           .join("");
@@ -4221,12 +4520,15 @@
           <div class="study-item">
             <div class="study-item-top">
               <span class="study-ko">${g.title}</span>
-              <button class="tiny-btn" data-speak="${g.exampleKo.replace(/"/g, "&quot;")}">🔊 例句</button>
+              <button class="tiny-btn" data-speak="${safeExample}">🔊 例句</button>
             </div>
             <div class="study-zh">${g.zh}</div>
             <div class="study-en">${g.en}</div>
-            <div class="study-example"><strong>劇中例句：</strong>${g.exampleKo}<br/>${g.exampleZh}</div>
-            ${mirrorHtml ? `<div style="font-size:11px;color:#f3d5a5;margin-top:6px;">四語體對照小卡（專攻單人亦不錯過其他敬語）：</div><div class="register-table">${mirrorHtml}</div>` : ""}
+            <div class="study-example playable" data-speak="${safeExample}" role="button" tabindex="0" title="點擊播放例句發音">
+              <div><strong>劇中例句：</strong>${g.exampleKo}<br/>${g.exampleZh}</div>
+              <span class="tiny-btn" style="pointer-events:none;">🔊</span>
+            </div>
+            ${mirrorHtml ? `<div style="font-size:11px;color:#f3d5a5;margin-top:6px;">四語體對照小卡（點擊各句聽發音）：</div><div class="register-table">${mirrorHtml}</div>` : ""}
           </div>
         `;
       }
@@ -4345,7 +4647,9 @@
           { key: "act1_b01_doyun_1a_v2.mp4", label: "B01 徐道允安撫 v2（민준아, 너무 크게 말하지 마요...）" },
           { key: "act1_b01_taehyun_1a_v2.mp4", label: "B01 姜泰賢查房 v2（잠시 그대로 계십시오... 계약 관리 구역입니다.）" },
           { key: "act1_b01_Yeonwoo_1a.mp4", label: "B01 白延宇現身（창문이 열렸다... 기억은 열쇠다.）" },
-          { key: "act1_b01_doyun_2a.mp4", label: "B01 徐道允圓場 2A（아, 위층 백연우 씨예요... 먼저 인사해요.）" }
+          { key: "act1_b01_doyun_2a.mp4", label: "B01 徐道允圓場 2A（아, 위층 백연우 씨예요... 먼저 인사해요.）" },
+          { key: "act1_b01_taehyun_pass.mp4", label: "B01 姜泰賢答對回應（예의가 바르시군요. 편히 쉬십시오.）" },
+          { key: "act1_b01_taehyun_mistake.mp4", label: "B01 姜泰賢答錯回應（방금 저한테 반말을 하신 겁니까?!）" }
         ];
         const idleSlots = [
           { key: "act1_b01_minjun_1c.mp4", label: "B01 敏俊 1C（屋塔房室內待機呼吸 MP4）" },
@@ -4534,14 +4838,13 @@
       els.portraitStage.addEventListener("click", () => {
         if (!state.started) return;
         if (state.phase === "dialogue") {
-          state.sheetCollapsed = !state.sheetCollapsed;
-          render();
+          setSheetCollapsedSmooth(!state.sheetCollapsed);
         }
       });
       els.glossCloseBtn.onclick = closeGloss;
 
       els.btnLang.onclick = () => {
-        const order = ["both", "zh", "en", "off"];
+        const order = ["off", "both", "zh", "en"];
         state.langMode = order[(order.indexOf(state.langMode) + 1) % order.length];
         saveState();
         render();
@@ -4549,6 +4852,8 @@
       els.btnSpeed.onclick = () => {
         state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
         if (els.portraitCustomVid) els.portraitCustomVid.playbackRate = state.speechRate;
+        const slowBtn = $("btnSlowReplay");
+        if (slowBtn) slowBtn.classList.toggle("active", state.speechRate === 0.75);
         saveState();
         updateTopChrome();
       };
@@ -4589,8 +4894,11 @@
       els.btnStartGame.onclick = () => {
         state = defaultState();
         state.started = true;
+        Object.keys(watchedTurns).forEach((k) => delete watchedTurns[k]);
+        currentDialogueKey = "";
         lastAutoSpokenKey = "";
         lastVideoPlayKey = "";
+        lastAnimatedPortraitKey = "";
         saveState();
         els.titleScreen.classList.add("hidden");
         render();
