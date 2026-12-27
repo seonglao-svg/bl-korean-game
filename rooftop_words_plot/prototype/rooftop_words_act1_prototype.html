@@ -2998,6 +2998,7 @@
         yeonwoo: null,
         bg: null
       };
+      const ASSET_CDN_BASE = "https://cdn.jsdelivr.net/gh/seonglao-svg/bl-korean-game@ddf36e0/rooftop_words_plot/prototype/assets/";
       const customCueVideos = {}; // cueFilename -> { url, type: "video" }
       const customIdleVideos = {}; // speakerId fallback -> { url, type: "video" }
       const customSceneIdleVideos = {}; // idleCue filename (e.g. act1_b01_minjun_1c.mp4) -> { url, type: "video" }
@@ -3015,6 +3016,27 @@
         "act1_b01_yeonwoo_1c.mp4": { url: "assets/act1_b01_yeonwoo_1c.mp4", type: "video", builtIn: true },
         "act1_b01_doyun_2c.mp4": { url: "assets/act1_b01_doyun_2c.mp4", type: "video", builtIn: true }
       };
+      function toCdnAssetUrl(url) {
+        if (!url || !url.startsWith("assets/")) return null;
+        return ASSET_CDN_BASE + url.slice("assets/".length);
+      }
+      const preloadedVideoEls = new Map();
+      function preloadVideoUrl(url) {
+        if (!url || preloadedVideoEls.has(url)) return;
+        try {
+          const v = document.createElement("video");
+          v.preload = "auto";
+          v.muted = true;
+          v.playsInline = true;
+          v.src = url;
+          v.load();
+          preloadedVideoEls.set(url, v);
+          if (preloadedVideoEls.size > 4) {
+            const oldestKey = preloadedVideoEls.keys().next().value;
+            preloadedVideoEls.delete(oldestKey);
+          }
+        } catch {}
+      }
 
       function loadState() {
         try {
@@ -3200,6 +3222,14 @@
           idleVid.onerror = () => {
             if (idleVid.dataset.currentSrc !== idleAsset.url) return;
             if (idleVid.error && idleVid.error.code === 1) return; // Ignore abort during fast turn skip
+            const cdnUrl = idleAsset.builtIn ? toCdnAssetUrl(idleAsset.url) : null;
+            if (cdnUrl) {
+              idleAsset.url = cdnUrl;
+              idleVid.dataset.currentSrc = cdnUrl;
+              idleVid.src = cdnUrl;
+              idleVid.play().catch(() => {});
+              return;
+            }
             if (idleAsset.builtIn && idleCue && BUILT_IN_IDLE_VIDEOS[idleCue] && idleVid.error && idleVid.error.code === 4) {
               delete BUILT_IN_IDLE_VIDEOS[idleCue];
             }
@@ -3546,6 +3576,17 @@
             vid.onerror = () => {
               if (vid.dataset.currentSrc !== activeAsset.url) return;
               if (vid.error && vid.error.code === 1) return; // Ignore abort when skipping quickly
+              const cdnUrl = activeAsset.builtIn ? toCdnAssetUrl(activeAsset.url) : null;
+              if (cdnUrl) {
+                activeAsset.url = cdnUrl;
+                vid.dataset.currentSrc = cdnUrl;
+                vid.src = cdnUrl;
+                vid.play().catch(() => {
+                  vid.muted = true;
+                  vid.play().catch(() => {});
+                });
+                return;
+              }
               if (activeAsset.builtIn && options.cue && BUILT_IN_CUE_VIDEOS[options.cue] && vid.error && vid.error.code === 4) {
                 delete BUILT_IN_CUE_VIDEOS[options.cue];
                 render();
@@ -3717,6 +3758,11 @@
           const dlgKey = `dlg:${sc.id}:${state.activeLi || "main"}:${state.turnIdx}`;
           setBackdrop(bg, sc.mood, sc.rain, turn.propImg || null);
           setPortrait(turn.speaker, turn.preset, { propCloseup: Boolean(turn.propImg), playKey: dlgKey, cue, idleCue });
+          const nextTurn = turns[state.turnIdx + 1];
+          if (nextTurn && nextTurn.cue) {
+            const nextAsset = resolvePortraitAsset(nextTurn.speaker, nextTurn.cue);
+            if (nextAsset && nextAsset.type === "video") preloadVideoUrl(nextAsset.url);
+          }
           collectGlossFromText(turn.ko);
           updateNotebookBadge();
           updateGmBanner(cue, idleCue ? `Idle: ${idleCue}` : "");
@@ -4556,10 +4602,12 @@
         render();
       };
 
-      // Pre-render first backdrop behind title splash & auto-detect any actor portraits in assets/
+      // Pre-render first backdrop behind title splash, auto-detect portraits, and preload B01 Turn 1 video
       probeBuiltInCharacters();
       setBackdrop("rooftop_evening", "normal", false);
       setPortrait("narrator");
+      if (BUILT_IN_CUE_VIDEOS["act1_b01_minjun_1a.mp4"]) preloadVideoUrl(BUILT_IN_CUE_VIDEOS["act1_b01_minjun_1a.mp4"].url);
+      if (BUILT_IN_IDLE_VIDEOS["act1_b01_minjun_1c.mp4"]) preloadVideoUrl(BUILT_IN_IDLE_VIDEOS["act1_b01_minjun_1c.mp4"].url);
     })();
   </script>
 </body>
